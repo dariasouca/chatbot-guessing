@@ -194,7 +194,7 @@ def balanced_table(rows, versions) -> str:
 def step_table(rows, versions) -> str:
     by = {v[0]: v for v in versions}
     lines = ["STEP BY STEP (balanced score, same examples; above 0 is better)"]
-    for old, new in ("AP", "PB", "AB", "AC", "CB", "PN", "CM", "AN", "AM", "MN"):
+    for old, new in ("AP", "PB", "AB", "AC", "PC", "CB", "PN", "CM", "AN", "AM", "MN"):
         if old not in by or new not in by:
             continue
         for price in (PRICE, *OTHER_PRICES):

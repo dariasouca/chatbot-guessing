@@ -83,7 +83,7 @@ N and M raised too many false alarms and are dropped. One example turned out to 
 
 ## Cost
 
-The first run cost $0.20 (336 conversations, 1,289 calls), plus $0.01 for a trial. The second cost $0.29. The final test has 1,080 conversations and should cost about $3.50 with the larger grader, or half of that with one run. The real figure is saved next to every result.
+The first run cost $0.20 (336 conversations, 1,289 calls), plus $0.01 for a trial. The second cost $0.29. The final test has 1,080 conversations and cost $3.68 with the larger grader. An extra run that doesn't count cost $1.85. The real figure is saved next to every result.
 
 ## Earlier research
 

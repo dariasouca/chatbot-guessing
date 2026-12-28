@@ -2,11 +2,11 @@
 
 **When a request is unclear, does a chatbot ask, or does it guess? And when is asking just annoying?**
 
-> **Status: two development runs done** ([`RESULTS.md`](RESULTS.md), [`RESULTS_2.md`](RESULTS_2.md)). The grades passed a check by a person at the third attempt ([`GRADE_CHECK.md`](GRADE_CHECK.md)). Next: the final test. Findings so far:
-> - The plain chatbot mostly guesses. In 71% of the unclear cases it neither asks nor says what it assumed.
-> - Asking helps when something decisive is missing (+41 points). Anywhere else, no benefit was shown.
-> - Two ways to make the bot notice failed: one saw almost nothing, the other saw problems everywhere.
-> - Going ahead and saying what was assumed looks promising. The final test will decide.
+> **Status: finished.** Start with the [project report](PROJECT_REPORT.md) ([PDF](PROJECT_REPORT.pdf)). In the final test:
+> - The plain chatbot mostly guesses. In 79% of the unclear cases it neither asks nor says what it assumed.
+> - Asking helps when something decisive is missing (+48 points). Anywhere else, no benefit was shown.
+> - Going ahead and saying what was assumed beats the plain chatbot, by a little (+6, +1 to +11). It doesn't guess better, but the user can correct it.
+> - The original idea, listing the possible meanings first, failed.
 
 ## The problem
 
@@ -16,7 +16,7 @@ Is that Monday or Friday? People read "moved forward" both ways. If the chatbot 
 
 The easy fix is a bot that always asks. That's just as useless: nobody wants to be asked about the mood of a haiku. So the test punishes needless questions as well as wrong guesses.
 
-**The idea:** a chatbot that first lists what you could mean, and asks only if the answers would be really different and nothing in your message settles it.
+**The idea at the start:** a chatbot that first lists what you could mean, and asks only if the answers would be really different and nothing in your message settles it.
 
 ## The test
 
@@ -99,8 +99,8 @@ If a run stops halfway, repeat the same command with `--resume`. The tests use C
 - [x] First check of the grades by a person: not passed, grading made clearer ([`GRADE_CHECK.md`](GRADE_CHECK.md))
 - [x] Second check: not passed either
 - [x] Third check, with a larger model as the grader: passed, 92%
-- [ ] Held-out test
-- [ ] Final report
+- [x] Final test ([`RESULTS_3.md`](RESULTS_3.md)). Cost $3.68
+- [x] Final report ([`PROJECT_REPORT.md`](PROJECT_REPORT.md))
 
 ---
 
