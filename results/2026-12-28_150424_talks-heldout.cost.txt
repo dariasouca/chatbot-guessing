@@ -1,0 +1,14 @@
+answer=claude-haiku-5-5 judge=claude-sonnet-5-6 read=claude-haiku-5-5 helper=claude-haiku-5-5 repeats=2
+  claude-haiku-5-5: 2237 calls, 1,200,083 tokens in (0 from cache), 439,974 out
+  claude-sonnet-5-6: 921 calls, 817,972 tokens in (0 from cache), 99,523 out
+  Estimated cost: $2.97
+  neighbour_note open b S run 2: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiUCVGh1gtMhf62VSQdVX, path: /v1/messages, type: invalid_request_error)
+  neighbour_note open b C run 2: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiUCVGf2jS73F4MnNLwjV, path: /v1/messages, type: invalid_request_error)
+  neighbour_note open b Q run 2: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiUCVGfmedZ1Kft2GgKki, path: /v1/messages, type: invalid_request_error)
+  neighbour_note open b P run 2: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiUCVGsvKtaUWzNxre5fQ, path: /v1/messages, type: invalid_request_error)
+  neighbour_note hint b A run 2: BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiUCVKQE3LeNm3C5A7TgX, path: /v1/messages, type: invalid_request_error)
+--- continued ---
+answer=claude-haiku-5-5 judge=claude-sonnet-5-6 read=claude-haiku-5-5 helper=claude-haiku-5-5 repeats=2
+  claude-haiku-5-5: 536 calls, 282,443 tokens in (0 from cache), 105,543 out
+  claude-sonnet-5-6: 220 calls, 194,620 tokens in (0 from cache), 24,406 out
+  Estimated cost: $0.71

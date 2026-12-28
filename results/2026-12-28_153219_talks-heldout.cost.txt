@@ -1,0 +1,4 @@
+answer=claude-haiku-5-5 judge=claude-sonnet-5-6 read=claude-haiku-5-5 helper=claude-haiku-5-5 repeats=1
+  claude-haiku-5-5: 1378 calls, 737,713 tokens in (0 from cache), 272,299 out
+  claude-sonnet-5-6: 569 calls, 505,821 tokens in (0 from cache), 62,936 out
+  Estimated cost: $1.85
