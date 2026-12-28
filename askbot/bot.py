@@ -3,8 +3,10 @@
 A  PlainBot(BASE)          an ordinary assistant
 P  PlainBot(CAREFUL)       the same, told when to ask and when not to
 B  WeighBot                P + WEIGH: lists the possible meanings, then decides
+N  TwoPeopleBot(ask)       P + a step that imagines two people sending the same message; asks if they differ
 C  PlainBot(OPEN_GUESS)    never stops to ask, but says what it assumed
 Q  PlainBot(ALWAYS_ASK)    control: always asks first
+M  TwoPeopleBot(show)      C + the same step as N; shows its guess instead of asking
 S  PlainBot(SILENT_GUESS)  control: always guesses and doesn't say so
 """
 
@@ -19,7 +21,7 @@ class Turn:
     """What happened in one message, so it can be shown or tested."""
 
     reply: str
-    weigh: dict = field(default_factory=dict)  # what WEIGH found (version B)
+    weigh: dict = field(default_factory=dict)  # what the extra step found (versions B, N, M)
     declined: str = ""  # set if the API declined the extra step
 
     def steps(self) -> str:
@@ -27,6 +29,9 @@ class Turn:
         if self.declined or not self.weigh:
             return self.declined
         w = self.weigh
+        if "person_1" in w:
+            return (f"{w['person_1']} <-> {w['person_2']} | difference: {w['difference']} | settled: {w['settled']} "
+                    f"({w['evidence'] or 'nothing'}) | one result: {w['one_result']} | decision: {'ask' if is_open(w) else 'answer'}")
         parts = [f"{m['meaning']} -> {m['result']}" for m in w["meanings"]]
         return " | ".join(parts + [f"clue: {w['clue'] or 'none'}", f"decision: {w['decision']}"])
 
@@ -81,7 +86,41 @@ def make_note(weigh: dict) -> str:
     return prompts.NOTE_CLEAR
 
 
-VERSIONS = "APBCQS"
+class TwoPeopleBot(PlainBot):
+    """Versions N and M: could two people with different needs have sent this?"""
+
+    def __init__(self, llm, helper, show: bool):
+        super().__init__(llm, prompts.OPEN_GUESS if show else prompts.CAREFUL, "M-twoshow" if show else "N-twoask")
+        self.helper = helper
+        self.show = show
+
+    def reply(self, message: str) -> Turn:
+        try:
+            found = self.helper.json(prompts.TWO_PEOPLE, prompts.WEIGH_INPUT.format(
+                conversation=as_text(self.history), message=message), prompts.TWO_PEOPLE_SCHEMA)
+            return Turn(self._answer(message, two_people_note(found, self.show)), found)
+        except Declined as e:
+            return Turn(self._answer(message), declined=f"(declined: {e.category or 'not given'})")
+
+
+def is_open(found: dict) -> bool:
+    """The program decides, not the model."""
+    return found["settled"] == "no" and found["one_result"] == "no"
+
+
+def two_people_note(found: dict, show: bool) -> str:
+    if is_open(found):
+        note = prompts.NOTE_OPEN_SHOW if show else prompts.NOTE_OPEN_ASK
+        for name in ("person_1", "person_2", "difference"):
+            note = note.replace("{" + name + "}", found[name])
+        return note
+    if found["settled"] != "no" and found["evidence"]:
+        return prompts.NOTE_SETTLED.replace("{evidence}", found["evidence"])
+    return prompts.NOTE_CLEAR
+
+
+VERSIONS = "APBNCMQS"
+IN_USE = "APNCMQS"  # B failed in the first run
 
 
 def make_bot(version: str, llm, helper):
@@ -91,6 +130,8 @@ def make_bot(version: str, llm, helper):
         return PlainBot(llm, prompts.CAREFUL, "P-prompt")
     if version == "B":
         return WeighBot(llm, helper)
+    if version in "NM":
+        return TwoPeopleBot(llm, helper, show=version == "M")
     if version == "C":
         return PlainBot(llm, prompts.OPEN_GUESS, "C-openguess")
     if version == "Q":

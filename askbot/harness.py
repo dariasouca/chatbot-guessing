@@ -5,19 +5,19 @@ import csv
 from datetime import datetime
 from pathlib import Path
 
-from .bot import VERSIONS
+from .bot import IN_USE, VERSIONS
 from .llm import HELPER_MODEL, TEST_MODEL, USAGE, ClaudeLLM, FakeLLM
 from .runner import run_jobs
 
 ROOT = Path(__file__).resolve().parent.parent
-SETS = ("dev", "heldout")
+SETS = ("dev", "dev2", "heldout")
 
 
 def options(description: str, repeats: int) -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=description)
-    p.add_argument("--set", choices=SETS, default="dev")
+    p.add_argument("--set", choices=SETS, default="dev2")
     p.add_argument("--items", nargs="*", help="only these ids (default: all)")
-    p.add_argument("--versions", nargs="*", default=list(VERSIONS), choices=list(VERSIONS))
+    p.add_argument("--versions", nargs="*", default=list(IN_USE), choices=list(VERSIONS))
     p.add_argument("--repeats", type=int, default=repeats)
     p.add_argument("--answer-model", default=TEST_MODEL)
     p.add_argument("--judge-model", default=TEST_MODEL, help="reads and grades the replies")

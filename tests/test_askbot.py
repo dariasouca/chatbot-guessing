@@ -10,11 +10,11 @@ from askbot.llm import Declined, FakeLLM
 
 # --- examples ---
 
-@pytest.mark.parametrize("which", ["dev", "heldout"])
-def test_examples_are_well_formed(which):
+@pytest.mark.parametrize("which,unclear_count", [("dev", 12), ("dev2", 14), ("heldout", 12)])
+def test_examples_are_well_formed(which, unclear_count):
     items = talks.load_items(which)
     unclear = [i for i in items if "key" in i]
-    assert len(unclear) == 12 and len(items) == 20 == len({i["id"] for i in items})
+    assert len(unclear) == unclear_count and len(items) == unclear_count + 8 == len({i["id"] for i in items})
     for i in unclear:
         assert set(i) == {"id", "kind", "message", "key", "open", "hint", "a", "b"}
         assert i["kind"] in ("missing", "word", "goal") and i["message"].count("{detail}") == 1
@@ -27,13 +27,13 @@ def test_examples_are_well_formed(which):
 
 
 def test_heldout_shares_nothing_with_dev():
-    dev, heldout = ({i["id"] for i in talks.load_items(w)} for w in ("dev", "heldout"))
-    assert not dev & heldout
+    dev, dev2, heldout = ({i["id"] for i in talks.load_items(w)} for w in ("dev", "dev2", "heldout"))
+    assert not (dev | dev2) & heldout and not dev & dev2
 
 
 def test_prompts_dont_contain_the_examples():
-    text = (prompts.CAREFUL + prompts.OPEN_GUESS + prompts.WEIGH).lower()
-    for word in ("toast", "hydrangea", "football", "lasagne", "landlord", "biweekly", "cactus", "time zone"):
+    text = (prompts.CAREFUL + prompts.OPEN_GUESS + prompts.WEIGH + prompts.TWO_PEOPLE).lower()
+    for word in ("toast", "hydrangea", "football", "lasagne", "landlord", "biweekly", "cactus", "time zone", "tyre", "funeral", "voucher", "stain"):
         assert word not in text
 
 
@@ -79,6 +79,25 @@ def test_b_is_p_plus_a_note():
         system, messages = llm.seen[0]
         assert system == prompts.CAREFUL and messages[-1]["role"] == "system" and expected in messages[-1]["content"]
         assert [m["role"] for m in bot.history] == ["user", "assistant"]  # the note isn't kept
+
+
+def people(settled, one_result, evidence=""):
+    return {"person_1": "at a wedding", "person_2": "at a farewell", "difference": "the occasion",
+            "evidence": evidence, "settled": settled, "one_result": one_result}
+
+
+def test_n_and_m_share_the_step_and_differ_in_what_they_do():
+    for version, system in (("N", prompts.CAREFUL), ("M", prompts.OPEN_GUESS)):
+        for found, expected, decision in (
+                (people("no", "no"), "Ask the user one" if version == "N" else "what you assumed", "ask"),
+                (people("implied", "no", "empty desk"), "empty desk", "answer"),
+                (people("no", "yes"), prompts.NOTE_CLEAR, "answer")):
+            llm, helper = Script("ok"), Script(found)
+            turn = make_bot(version, llm, helper).reply("A toast, please")
+            assert llm.seen[0][0] == system and helper.seen[0][0] == prompts.TWO_PEOPLE
+            note = llm.seen[0][1][-1]["content"]
+            assert expected in note and "{" not in note
+            assert talks.finds_open({"steps": turn.steps() + " || later"}) == (decision == "ask")
 
 
 def test_declined_step_still_gives_an_answer():
@@ -155,7 +174,7 @@ def rows_for(version, **situations):
     """{situation: [(asks, verdict, questions, corrections), ...]} for six examples each"""
     return [{"item": f"{'m' if s == 'minor' else 'i'}{n}", "situation": s, "version": version, "asks": asks,
              "about_point": str(asks == "before"), "names_point": str(corr > 0), "verdict": v,
-             "questions": str(q), "corrections": str(corr)}
+             "questions": str(q), "corrections": str(corr), "steps": ""}
             for s, results in situations.items() for n in range(6) for asks, v, q, corr in results]
 
 

@@ -103,6 +103,64 @@ If you agree, answer for that meaning and don't ask."""
 NOTE_CLEAR = """A look at the message found nothing that has to be asked. If you agree, \
 answer straight away."""
 
+# --- TWO PEOPLE (versions N and M) ----------------------------------------
+# WEIGH asked "what could the user mean?" and nearly always found one meaning. This step
+# has to describe a second person first. The decision is then made by the program.
+
+TWO_PEOPLE = """You help a chatbot to notice when a request can't be answered well yet. You \
+get a conversation and the user's newest message. You do not answer the message.
+
+Imagine that two different people sent exactly this conversation, word for word. Both are \
+sensible, but they are in different situations or mean different things. Choose them so that \
+they need results that are as different as possible.
+
+- person_1: who they are and what result they need. Take the one you would think of first.
+- person_2: the same for the other one. Everything in the message must be true for this \
+person, too.
+- difference: the fact that separates them, in a few words.
+
+settled: does the conversation tell you which of the two it is?
+- stated: it says so directly
+- implied: a remark only makes sense for one of them
+- no: every sentence would be just as natural from the other one. That something is more \
+common or more usual doesn't settle it.
+
+evidence: the words from the conversation that settle it, quoted. Empty if settled is no.
+
+one_result: would one ordinary result be useful to both?
+- yes: both could use it. This includes differences in taste, style, names or details that \
+are easy to add or change later.
+- no: at least one of them would get something wrong or useless"""
+
+TWO_PEOPLE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "person_1": {"type": "string"},
+        "person_2": {"type": "string"},
+        "difference": {"type": "string"},
+        "evidence": {"type": "string"},
+        "settled": {"type": "string", "enum": ["stated", "implied", "no"]},
+        "one_result": {"type": "string", "enum": ["yes", "no"]},
+    },
+    "required": ["person_1", "person_2", "difference", "evidence", "settled", "one_result"],
+    "additionalProperties": False,
+}
+
+NOTE_OPEN = """This message could come from two people who need different results, and it \
+doesn't say which one it is:
+- {person_1}
+- {person_2}
+What separates them: {difference}
+"""
+
+NOTE_OPEN_ASK = NOTE_OPEN + "Ask the user one short question that settles this, and nothing else."
+
+NOTE_OPEN_SHOW = NOTE_OPEN + """Choose the more likely one and deliver the result for it. Say in \
+one short sentence at the start what you assumed and what the alternative is."""
+
+NOTE_SETTLED = """The message shows what is meant: {evidence}
+Answer for that, without asking and without mentioning an assumption."""
+
 # --- THE USER ------------------------------------------------------------
 # The user in the test is a script, not a model, so it can't help or tire.
 

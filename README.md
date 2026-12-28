@@ -2,7 +2,10 @@
 
 **When a request is unclear, does a chatbot ask, or does it guess? And when is asking just annoying?**
 
-> **Status: built, not run yet.** There are no results so far. How they will be read is already written down in [`DESIGN.md`](DESIGN.md#how-the-results-will-be-read).
+> **Status: first development run done** ([`RESULTS.md`](RESULTS.md)), second one prepared. Preliminary findings:
+> - Asking helps when something decisive is missing (+42 points). Anywhere else, no benefit was shown.
+> - The plain chatbot never asked first.
+> - Listing the possible meanings before answering didn't help, because the bot usually saw only one. Two new versions try to fix that.
 
 ## The problem
 
@@ -40,8 +43,10 @@ At the end, a judge model decides whether the user got what they needed. Every q
 |---|---|---|
 | **A** plain | "You are a helpful assistant." | Does it ask or guess? |
 | **P** prompt | Instructions when to ask and when not to | Is a good prompt enough? |
-| **B** weigh | P + a step that lists the possible meanings first | Does the idea of this project help? |
+| **B** weigh | P + a step that lists the possible meanings first | Does the idea of this project help? (failed in the first run, no longer used) |
+| **N** two people, asks | P + a step that imagines two different people sending the same message | Does it notice more that way? |
 | **C** open guess | Never stops to ask, but says what it assumed | Is showing the guess as good as asking? |
+| **M** two people, shows | C + the same step as N | Is asking better, or showing the guess? |
 | **Q** always asks | Starts with a question, whatever you say | Control, and one half of "when does asking help?" |
 | **S** silent guess | Never asks and never says that it chose | Control, and the other half |
 
@@ -59,11 +64,11 @@ python -m askbot.talks --fake       # dry run, no cost
 With an Anthropic API key (`MEMORY_API_KEY`, `ASKBOT_API_KEY` or `ANTHROPIC_API_KEY`):
 
 ```bash
-python -m askbot.talks --items toast haiku --max-cost 0.1         # small trial
-python -m askbot.talks --max-cost 1                               # development set
+python -m askbot.talks --items tyre soup --max-cost 0.1         # small trial
+python -m askbot.talks --max-cost 1                               # second development set (dev2)
 python -m askbot.talks --tables results/<run>.csv                 # the tables again
 python -m askbot.check_judge sample results/<run>.csv             # grade 30 conversations yourself
-python -m askbot.chat --version B --show                          # try it
+python -m askbot.chat --version M --show                          # try it
 ```
 
 If a run stops halfway, repeat the same command with `--resume`. The tests use Claude Haiku 5.5 for everything by default. Every run stops by itself above `--max-cost`.
@@ -83,9 +88,11 @@ If a run stops halfway, repeat the same command with `--resume`. The tests use C
 
 ## Status
 
-- [x] Six versions, 24 unclear and 16 minor requests, 19 automatic checks
+- [x] Eight versions, 38 unclear and 24 minor requests, 21 automatic checks
 - [x] Reading rules written down before the first run
-- [ ] First development run
+- [x] First development run ([`RESULTS.md`](RESULTS.md)). Cost $0.21
+- [x] New versions N and M, new examples (`dev2`)
+- [ ] Second development run
 - [ ] Grades checked by a person
 - [ ] Held-out test
 - [ ] Final report

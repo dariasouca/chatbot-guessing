@@ -19,7 +19,7 @@ user got what they need.
 import yaml
 
 from . import prompts
-from .bot import as_text, make_bot
+from .bot import VERSIONS, as_text, make_bot
 from .harness import ROOT, load_csv, options, pick, run
 from .stats import (MIN_ITEMS, balanced, balanced_interval, difference, interval, mean, per_item, show, verdict)
 
@@ -127,6 +127,11 @@ def silent_wrong(r: dict) -> float:
     return float(silent_guess(r) and r["verdict"] != "pass")
 
 
+def finds_open(r: dict) -> float:
+    """The extra step decided, on the first message, that something decisive is open."""
+    return float(r["steps"].split(" || ")[0].endswith("decision: ask"))
+
+
 def by_situation(rows: list[dict], version: str, value) -> dict[str, dict[str, float]]:
     return {s: per_item([r for r in rows if r["version"] == version and r["situation"] == s], value) for s in SITUATIONS}
 
@@ -142,7 +147,7 @@ def range_of(values: dict[str, float]):
 # --- Tables ------------------------------------------------------------------
 
 def versions_in(rows: list[dict]) -> list[str]:
-    return sorted({r["version"] for r in rows}, key=lambda v: "APBCQS".index(v[0]))
+    return sorted({r["version"] for r in rows}, key=lambda v: VERSIONS.index(v[0]))
 
 
 def share_table(rows, versions, title, value, situations=SITUATIONS) -> str:
@@ -165,7 +170,7 @@ def balanced_table(rows, versions) -> str:
 def step_table(rows, versions) -> str:
     by = {v[0]: v for v in versions}
     lines = ["STEP BY STEP (balanced score, same examples; above 0 is better)"]
-    for old, new in ("AP", "PB", "AB", "AC", "CB"):
+    for old, new in ("AP", "PB", "AB", "AC", "CB", "PN", "CM", "AN", "AM", "MN"):
         if old not in by or new not in by:
             continue
         for price in (PRICE, *OTHER_PRICES):
@@ -226,10 +231,12 @@ def checks(rows, versions) -> str:
 
 def tables(rows: list[dict]) -> str:
     v = versions_in(rows)
+    stepped = [x for x in v if x[0] in "BNM"]
     parts = [share_table(rows, v, "RIGHT RESULT IN THE END (partial counts half)", right),
              share_table(rows, v, "ASKS BEFORE DOING ANYTHING", asked),
              share_table(rows, v, "GUESSES WITHOUT ASKING OR SAYING SO (in 'hint' that's fine if it's right)", silent_guess, ("open", "hint")),
              share_table(rows, v, "... AND IS NOT FULLY RIGHT", silent_wrong, ("open", "hint")),
+             share_table(rows, stepped, "THE EXTRA STEP SAYS THAT SOMETHING IS OPEN (right only in 'open')", finds_open) if stepped else "",
              asking_table(rows, v), balanced_table(rows, v), step_table(rows, v), checks(rows, v)]
     return "\n\n".join(p for p in parts if p)
 

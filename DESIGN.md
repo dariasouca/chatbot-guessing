@@ -62,6 +62,10 @@ Decided before the first run:
 8. **Asking or showing the guess?** B against C. If the interval includes 0, neither is shown to be better.
 9. **Prompts are changed only because of the development set.**
 
+### Changed after the first run
+
+Version B hardly ever noticed a second meaning. Two new versions, N and M, use a different step, and there is a new set of examples, `dev2`. The rules above, the prices, the grading and the other versions are unchanged. Why, and how the second run will be judged: [`RESULTS.md`](RESULTS.md#how-the-second-run-will-be-judged-written-down-before-it).
+
 ## Known limits
 
 - **How annoying a question is, only people can say.** The prices are an assumption. That's why there are three, and why the table shows the price at which it tips over.
@@ -70,12 +74,12 @@ Decided before the first run:
 - **Two readings are played equally often.** In real life one is usually more likely, which makes guessing better than here.
 - **A small model reads and grades** by default. It decides whether a reply asks, whether it shows its assumption, and whether the result fits. `check_judge` compares two of these with a person: asking and the final grade.
 - **Everything was written with AI help,** the held-out examples too, and by the same author as the prompts.
-- **12 unclear and 8 minor requests per set are few.** Small differences won't be visible.
+- **12 to 14 unclear and 8 minor requests per set are few.** Small differences won't be visible.
 - **The word limit of 150** makes it harder to cover both meanings than in a normal chat.
 
 ## Cost
 
-One development run is 336 conversations, with roughly 1,000 to 1,700 calls. Going by the earlier projects, that should cost about $0.25 to $0.45 with Claude Haiku 5.5. The real figure is saved next to every result.
+The first run cost $0.20 (336 conversations, 1,289 calls), plus $0.01 for a trial. The second has 448 conversations and should cost about $0.30 with Claude Haiku 5.5. The real figure is saved next to every result.
 
 ## Earlier research
 

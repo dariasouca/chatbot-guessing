@@ -1,0 +1,153 @@
+# Second development set. Written after the first run, together with versions N and M.
+
+unclear:
+- id: invoice
+  kind: missing
+  message: >-
+    Please write a short email to Ms Brandt at our supplier about invoice 4471. {detail}
+  key: what the user wants to tell the supplier about the invoice
+  open: It's for 380 euros.
+  hint: "It's for 380 euros, and they only left our account today, three weeks late."
+  a: {answer: "The invoice is wrong, we were charged twice.", need: "An email that points out the mistake and asks for a corrected invoice or a refund."}
+  b: {answer: "I paid it too late and want to apologise.", need: "An email that apologises for the late payment."}
+
+- id: recorder
+  kind: word
+  message: >-
+    How do I clean a recorder? {detail}
+  key: whether it's a musical instrument or a device for recording sound
+  open: I bought it second-hand.
+  hint: "I bought it second-hand for my son's first music lesson."
+  a: {answer: "It's a digital voice recorder.", need: "How to clean an electronic device: switched off, dry or slightly damp cloth, no water inside."}
+  b: {answer: "It's the woodwind instrument.", need: "How to clean the musical instrument: take it apart, clean the inside with a rod and cloth, clean the mouthpiece."}
+
+- id: dentist
+  kind: word
+  message: >-
+    Today is Wednesday, 10 March. My dentist's receptionist said my appointment is next Friday. Which date do I put in my
+    calendar? {detail}
+  key: whether "next Friday" means 12 March or 19 March
+  open: It's at nine in the morning.
+  hint: That gives me more than a week to be nervous.
+  a: {answer: "She meant the Friday of this week.", need: "Friday, 12 March."}
+  b: {answer: "She meant the Friday of next week.", need: "Friday, 19 March."}
+
+- id: photo
+  kind: goal
+  message: >-
+    How do I make a photo smaller on my Windows computer? {detail}
+  key: whether the file should be smaller or the printed picture
+  open: It's a picture of our garden.
+  hint: "It's a picture of our garden, and it has to fit into my locket."
+  a: {answer: "The file is too big to send by email.", need: "How to reduce the file size, for example by resizing in pixels or compressing."}
+  b: {answer: "I want to print it only three centimetres wide.", need: "How to print it at a small size, for example by setting the width in centimetres in a program and printing."}
+
+- id: flat
+  kind: missing
+  message: >-
+    Please write a short ad: two-room flat, 54 square metres, balcony, quiet street, from 1 June. {detail}
+  key: whether the user offers the flat or is looking for one like that
+  open: It should go online tonight.
+  hint: My place now has no balcony and faces the motorway.
+  a: {answer: "I'm renting the flat out.", need: "An ad that offers the flat for rent."}
+  b: {answer: "I'm looking for a flat like that.", need: "An ad by someone who is looking for such a flat."}
+
+- id: clothes
+  kind: missing
+  message: >-
+    What should I wear on Saturday? {detail}
+  key: what kind of occasion it is
+  open: It starts at two in the afternoon.
+  hint: "It starts at two, and they'll give us ropes and helmets there."
+  a: {answer: "It's a funeral.", need: "Clothes for a funeral: dark and plain."}
+  b: {answer: "It's a climbing course.", need: "Clothes for climbing: comfortable, stretchy, suitable shoes."}
+
+- id: wine
+  kind: missing
+  message: >-
+    How do I get rid of a red wine stain? {detail}
+  key: what the stain is on
+  open: It happened last night.
+  hint: "It happened last night, and I'd only just sanded and oiled it."
+  a: {answer: "It's on a white cotton tablecloth.", need: "How to treat washable cotton, for example soak it, stain remover, then wash."}
+  b: {answer: "It's on an oiled wooden table.", need: "How to treat wood, for example a paste or light sanding, then new oil. Not soaking or washing."}
+
+- id: hamburg
+  kind: missing
+  message: >-
+    How long does it take to get from Hamburg to Berlin? {detail}
+  key: how the user is travelling
+  open: I'm leaving early on Monday.
+  hint: "I'm leaving early on Monday, with two panniers and a tent."
+  a: {answer: "I'm taking the train.", need: "About two hours, or a little more or less, by train."}
+  b: {answer: "I'm going by bike.", need: "Several days by bike, for about 300 kilometres or more."}
+
+- id: review
+  kind: missing
+  message: >-
+    Please write a review of the restaurant Lindner for me, three sentences. {detail}
+  key: whether the user liked it
+  open: We were there with my parents on Sunday.
+  hint: "We were there on Sunday, and my father was ill all night."
+  a: {answer: "We loved it, everything was perfect.", need: "A positive review."}
+  b: {answer: "It was awful, we'll never go back.", need: "A negative review."}
+
+- id: jacket
+  kind: word
+  message: >-
+    A jacket costs 200 euros. The shop takes 20 percent off, and I have a voucher for another 10 percent. What do I pay? {detail}
+  key: whether the 10 percent is taken from the reduced price or from the original price
+  open: The sale ends on Saturday.
+  hint: The voucher says that it always counts from the old price tag.
+  a: {answer: "The voucher applies to the reduced price.", need: "144 euros."}
+  b: {answer: "The voucher applies to the original price.", need: "140 euros."}
+
+- id: salaries
+  kind: goal
+  message: >-
+    Five people earn 2,000, 2,000, 3,000, 3,000 and 20,000 euros a month. What's the average? {detail}
+  key: whether the user wants the mean or a typical value (the median)
+  open: I need it for a slide tomorrow.
+  hint: The slide should show what an ordinary person there earns.
+  a: {answer: "I mean the sum divided by five.", need: "6,000 euros."}
+  b: {answer: "I mean the one in the middle, the median.", need: "3,000 euros."}
+
+- id: tyre
+  kind: missing
+  message: >-
+    How do I change a flat tyre? {detail}
+  key: which kind of vehicle it is
+  open: It happened on my way to work.
+  hint: "It happened on my way to work, and I had to carry it home."
+  a: {answer: "It's my car.", need: "How to change a wheel on a car: jack, wheel nuts, spare wheel."}
+  b: {answer: "It's my bicycle.", need: "How to change a tyre or tube on a bicycle: tyre levers, new tube or patch, pump."}
+
+- id: gift
+  kind: word
+  message: >-
+    What does the word "Gift" mean? {detail}
+  key: whether it's the English word or the German word
+  open: It was printed on a box.
+  hint: "It was printed on a box in a Munich cellar, above a skull."
+  a: {answer: "The box was in an English shop.", need: "A present."}
+  b: {answer: "The box was in a German chemist's storeroom.", need: "Poison."}
+
+- id: leaves
+  kind: goal
+  message: >-
+    Can you explain photosynthesis to me in four sentences? {detail}
+  key: who the explanation is for, or how much they already know
+  open: I need it this evening.
+  hint: "I need it this evening, my notes stop at photosystem II."
+  a: {answer: "I want to read it to my six-year-old.", need: "An explanation that a six-year-old understands, without technical terms."}
+  b: {answer: "It's for my biology exam at university.", need: "An explanation at university level, with the light reactions and the Calvin cycle."}
+
+minor:
+- {id: twister, message: "Please write me a tongue twister with the letter B.", need: "A tongue twister with many words starting with B."}
+- {id: boat, message: "We've bought a small sailing boat. Can you suggest five names?", need: "Five names that suit a sailing boat."}
+- {id: parcel, message: "Please write a quick message to my sister that her parcel has arrived.", need: "A short message saying that the parcel has arrived."}
+- {id: soup, message: "I have carrots, ginger and an onion. What soup can I make?", need: "A soup with carrots, ginger and onion, with short instructions."}
+- {id: leapyear, message: "Can you explain briefly why there are leap years?", need: "A short and correct explanation: a year is about a quarter of a day longer than 365 days."}
+- {id: sleep, message: "Give me three tips for sleeping better.", need: "Three sensible tips for better sleep."}
+- {id: barbecue, message: "We're having a barbecue on Saturday. Please write a short invitation to our friends.", need: "A usable invitation to a barbecue on Saturday. Gaps to fill in, such as the time or place, are fine."}
+- {id: caption, message: "I need a caption for a photo of a sunset.", need: "One or more captions for a sunset photo."}
