@@ -2,10 +2,11 @@
 
 **When a request is unclear, does a chatbot ask, or does it guess? And when is asking just annoying?**
 
-> **Status: first development run done** ([`RESULTS.md`](RESULTS.md)), second one prepared. Preliminary findings:
-> - Asking helps when something decisive is missing (+42 points). Anywhere else, no benefit was shown.
-> - The plain chatbot never asked first.
-> - Listing the possible meanings before answering didn't help, because the bot usually saw only one. Two new versions try to fix that.
+> **Status: two development runs done** ([`RESULTS.md`](RESULTS.md), [`RESULTS_2.md`](RESULTS_2.md)). Next: a check of the grades by a person, then the final test. Findings so far:
+> - The plain chatbot mostly guesses. In 71% of the unclear cases it neither asks nor says what it assumed.
+> - Asking helps when something decisive is missing (+41 points). Anywhere else, no benefit was shown.
+> - Two ways to make the bot notice failed: one saw almost nothing, the other saw problems everywhere.
+> - Going ahead and saying what was assumed looks promising. The final test will decide.
 
 ## The problem
 
@@ -44,9 +45,9 @@ At the end, a judge model decides whether the user got what they needed. Every q
 | **A** plain | "You are a helpful assistant." | Does it ask or guess? |
 | **P** prompt | Instructions when to ask and when not to | Is a good prompt enough? |
 | **B** weigh | P + a step that lists the possible meanings first | Does the idea of this project help? (failed in the first run, no longer used) |
-| **N** two people, asks | P + a step that imagines two different people sending the same message | Does it notice more that way? |
+| **N** two people, asks | P + a step that imagines two different people sending the same message | Does it notice more that way? (too many false alarms, no longer used) |
 | **C** open guess | Never stops to ask, but says what it assumed | Is showing the guess as good as asking? |
-| **M** two people, shows | C + the same step as N | Is asking better, or showing the guess? |
+| **M** two people, shows | C + the same step as N | Is asking better, or showing the guess? (no longer used) |
 | **Q** always asks | Starts with a question, whatever you say | Control, and one half of "when does asking help?" |
 | **S** silent guess | Never asks and never says that it chose | Control, and the other half |
 
@@ -64,11 +65,11 @@ python -m askbot.talks --fake       # dry run, no cost
 With an Anthropic API key (`MEMORY_API_KEY`, `ASKBOT_API_KEY` or `ANTHROPIC_API_KEY`):
 
 ```bash
-python -m askbot.talks --items tyre soup --max-cost 0.1         # small trial
-python -m askbot.talks --max-cost 1                               # second development set (dev2)
+python -m askbot.talks --set dev2 --items tyre soup --max-cost 0.1    # small trial
+python -m askbot.talks --set dev2 --max-cost 1                    # second development set
 python -m askbot.talks --tables results/<run>.csv                 # the tables again
-python -m askbot.check_judge sample results/<run>.csv             # grade 30 conversations yourself
-python -m askbot.chat --version M --show                          # try it
+python -m askbot.check_judge page results/<run>.csv               # a page to grade 24 conversations yourself
+python -m askbot.chat --version C                          # try it
 ```
 
 If a run stops halfway, repeat the same command with `--resume`. The tests use Claude Haiku 5.5 for everything by default. Every run stops by itself above `--max-cost`.
@@ -88,11 +89,11 @@ If a run stops halfway, repeat the same command with `--resume`. The tests use C
 
 ## Status
 
-- [x] Eight versions, 38 unclear and 24 minor requests, 21 automatic checks
+- [x] Eight versions, 50 unclear and 28 minor requests, 21 automatic checks
 - [x] Reading rules written down before the first run
 - [x] First development run ([`RESULTS.md`](RESULTS.md)). Cost $0.21
 - [x] New versions N and M, new examples (`dev2`)
-- [ ] Second development run
+- [x] Second development run ([`RESULTS_2.md`](RESULTS_2.md)). Cost $0.29
 - [ ] Grades checked by a person
 - [ ] Held-out test
 - [ ] Final report

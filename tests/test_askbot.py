@@ -10,11 +10,11 @@ from askbot.llm import Declined, FakeLLM
 
 # --- examples ---
 
-@pytest.mark.parametrize("which,unclear_count", [("dev", 12), ("dev2", 14), ("heldout", 12)])
+@pytest.mark.parametrize("which,unclear_count", [("dev", 12), ("dev2", 14), ("heldout", 24)])
 def test_examples_are_well_formed(which, unclear_count):
     items = talks.load_items(which)
     unclear = [i for i in items if "key" in i]
-    assert len(unclear) == unclear_count and len(items) == unclear_count + 8 == len({i["id"] for i in items})
+    assert len(unclear) == unclear_count and len(items) == unclear_count + (12 if which == "heldout" else 8) == len({i["id"] for i in items})
     for i in unclear:
         assert set(i) == {"id", "kind", "message", "key", "open", "hint", "a", "b"}
         assert i["kind"] in ("missing", "word", "goal") and i["message"].count("{detail}") == 1
@@ -214,21 +214,20 @@ def test_tables_of_a_small_trial_dont_crash():
 
 def test_check_judge_round_trip(tmp_path):
     import csv
-    row, _, _ = play(1, ["Dear bride and groom"], [read(), grade("fail")])
+    rows = []
+    for case_no, judge in ((1, [read(), grade("fail")]), (2, [read(), grade("pass")])):
+        row, _, _ = play(case_no, ["Dear bride & groom"], judge)
+        rows.append({"job": f"toast {case_no}", **row})
     path = tmp_path / "run.csv"
     with path.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["job"] + talks.FIELDS)
         w.writeheader()
-        w.writerow({"job": "toast open b A run 1", **row})
-    out = check_judge.sample(path, 10)
-    filled = load_csv(out)
-    text = out.read_text(encoding="utf-8-sig")
-    assert "A-plain" not in text and "fail" not in text
-    with out.open("w", newline="", encoding="utf-8-sig") as f:
-        cols = [c.lstrip("\ufeff") for c in filled[0]]
-        w = csv.writer(f, delimiter=";")
-        w.writerow(cols)
-        values = dict(zip(cols, filled[0].values())) | {"human_asks": "no", "human_verdict": "pass"}
-        w.writerow([values[c] for c in cols])
-    result = check_judge.score(out)
-    assert "ASKS: you and the model agree on 1 of 1" in result and "you pass, model fail" in result
+        w.writerows(rows)
+    text = check_judge.page(path, 10).read_text(encoding="utf-8")
+    assert text.count("<section") == 2 and "bride &amp; groom" in text
+    assert "A-plain" not in text and "judge_reason" not in text and "%" + "CARDS" not in text
+    human = tmp_path / "run_human.csv"
+    human.write_text("row,asks,shows,verdict\n0,no,no,pass\n1,no,,pass\n")
+    result = check_judge.score(human)
+    assert "ASKS: you and the model agree on 2 of 2" in result and "SHOWS: you and the model agree on 1 of 1" in result
+    assert "VERDICT: you and the model agree on 1 of 2" in result and "you pass, model fail" in result

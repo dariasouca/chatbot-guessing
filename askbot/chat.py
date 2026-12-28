@@ -1,4 +1,4 @@
-"""Chat in the terminal.   python -m askbot.chat [--version M] [--show]"""
+"""Chat in the terminal.   python -m askbot.chat [--version C] [--show]"""
 
 import argparse
 
@@ -8,7 +8,7 @@ from .llm import HELPER_MODEL, TEST_MODEL, USAGE, ClaudeLLM
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Chat with one of the versions.")
-    p.add_argument("--version", default="M", choices=list(VERSIONS))
+    p.add_argument("--version", default="C", choices=list(VERSIONS))
     p.add_argument("--model", default=TEST_MODEL)
     p.add_argument("--show", action="store_true", help="show the meanings it found")
     args = p.parse_args()

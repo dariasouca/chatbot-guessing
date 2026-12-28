@@ -4,7 +4,7 @@
 |---|---|---|---|
 | `dev.yaml` | First development run | 12 | 8 |
 | `dev2.yaml` | Second development run | 14 | 8 |
-| `heldout.yaml` | Used once, when the bots are final | 12 | 8 |
+| `heldout.yaml` | Used once, when the bots are final | 24 | 12 |
 
 No code needed. An unclear request looks like this:
 

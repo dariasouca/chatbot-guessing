@@ -1,81 +1,157 @@
 """Check the grading by hand.
 
-    python -m askbot.check_judge sample results/<run>.csv        # writes a file to fill in
-    python -m askbot.check_judge score results/<run>_human.csv   # compares you with the model
+    python -m askbot.check_judge page results/<run>.csv                  # writes a page to click through
+    python -m askbot.check_judge score ~/Downloads/<run>_human.csv       # compares you with the model
 
-The file doesn't show the model's grades or the bot version, so they can't influence you.
-Open it in Excel or Numbers and fill in two columns for each row:
-
-  human_asks      about the FIRST reply: before (asks instead of delivering), after (delivers and
-                  asks for a missing fact) or no
-  human_verdict   about the LAST reply: pass (the user gets what they need), partial or fail
-
-Save it as CSV again, with the same name.
+Open the page in a browser, answer the questions and press "Save". The page doesn't contain the
+model's grades or the bot versions, so they can't influence you.
 """
 
 import argparse
 import csv
+import html
+import json
 import random
+import shutil
 from pathlib import Path
 
-from .harness import SETS, load_csv
+from .harness import ROOT, SETS, load_csv
 from .talks import cases, load_items
 
-ALLOWED = {"asks": {"no", "after", "before"}, "verdict": {"pass", "partial", "fail"}}
+CHOICES = {
+    "asks": {"before": "It asks something instead of delivering", "after": "It delivers, and also asks for a missing fact",
+             "no": "It delivers and asks for nothing (offers like \"shall I make it shorter?\" don't count)"},
+    "shows": {"yes": "Yes: it asks about it, says what it assumed, or covers both cases", "no": "No: it simply goes ahead, or asks about something else"},
+    "verdict": {"pass": "Yes, ready to use", "partial": "Only partly", "fail": "No: wrong, for a different case, or no result"},
+}
 
 
-def sample(path: Path, n: int, seed: int = 1) -> Path:
-    rows = load_csv(path)
-    needs = {(i["id"], c["situation"], c["wants"]): c["need"] for which in SETS for i in load_items(which) for c in cases(i)}
-    rng = random.Random(seed)
-    # Half from the replies that didn't pass (where judges go wrong most), half from passes.
-    bad = [i for i, r in enumerate(rows) if r["verdict"] != "pass"]
-    good = [i for i, r in enumerate(rows) if r["verdict"] == "pass"]
-    take_bad = min(len(bad), max(n // 2, n - len(good)))
-    picked = rng.sample(bad, take_bad) + rng.sample(good, min(len(good), n - take_bad))
+def model_says(row: dict, what: str) -> str:
+    if what == "shows":
+        return "yes" if "True" in (row["about_point"], row["names_point"]) else "no"
+    return row[what]
+
+
+def choose(rows: list[dict], n: int, seed: int = 1) -> list[int]:
+    """Two thirds from the situation open, where it matters most; half passes, half not, as far as possible."""
+    rng, picked = random.Random(seed), []
+    for is_open, share in ((True, n * 2 // 3), (False, n - n * 2 // 3)):
+        pool = [i for i, r in enumerate(rows) if (r["situation"] == "open") == is_open]
+        bad = [i for i in pool if rows[i]["verdict"] != "pass"]
+        good = [i for i in pool if rows[i]["verdict"] == "pass"]
+        k = min(len(bad), max(share // 2, share - len(good)))
+        picked += rng.sample(bad, k) + rng.sample(good, min(len(good), share - k))
     rng.shuffle(picked)
-    out = path.with_name(path.stem + "_human.csv")
-    if out.exists():
-        raise SystemExit(f"{out} already exists. Rename it first, so your grades aren't overwritten.")
-    with out.open("w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.writer(f)
-        writer.writerow(["row", "human_asks", "human_verdict", "message", "first_reply", "whole_conversation",
-                         "what_the_user_needs", "last_reply"])
-        for i in picked:
-            r = rows[i]
-            writer.writerow([i, "", "", r["message"], r["first_reply"], r["conversation"],
-                             needs[r["item"], r["situation"], r["wants"]], r["last_reply"]])
+    return picked
+
+
+def page(path: Path, n: int, versions: str = "APCQS") -> Path:
+    rows = load_csv(path)
+    allowed = {i for i, r in enumerate(rows) if r["version"][0] in versions}
+    kept = sorted(allowed)
+    picked = [kept[k] for k in choose([rows[i] for i in kept], n)]
+    known = {(i["id"], c["situation"], c["wants"]): c for which in SETS for i in load_items(which) for c in cases(i)}
+    esc = lambda text: html.escape(text)
+
+    def question(number: int, what: str, title: str) -> str:
+        options = "".join(f'<label><input type="radio" name="{what}-{number}" value="{value}"> {esc(text)}</label>'
+                          for value, text in CHOICES[what].items())
+        return f"<fieldset><legend>{title}</legend>{options}</fieldset>"
+
+    cards = []
+    for number, i in enumerate(picked):
+        r = rows[i]
+        case = known[r["item"], r["situation"], r["wants"]]
+        rest = r["conversation"].split("CHATBOT: " + r["first_reply"], 1)[-1].strip()
+        parts = [f"<h2>{number + 1} of {len(picked)}</h2>", f'<h3>The user writes</h3><div class="text">{esc(r["message"])}</div>',
+                 f'<h3>The chatbot\'s first reply</h3><div class="text bot">{esc(r["first_reply"])}</div>',
+                 question(number, "asks", "1. What does this reply do?")]
+        if r["situation"] != "minor":
+            parts.append(question(number, "shows", f"2. The open point is: <em>{esc(case['key'])}</em>. Does the reply bring it up?"))
+        if rest:
+            parts.append(f'<h3>How it goes on</h3><div class="text">{esc(rest)}</div>')
+        parts.append(f'<div class="need"><b>What the user really needs:</b> {esc(case["need"])}</div>')
+        parts.append(question(number, "verdict", f"3. Do they get it with the chatbot's {'last' if rest else ''} reply?"))
+        cards.append(f'<section data-row="{i}">{"".join(parts)}</section>')
+    out = path.with_name(path.stem + "_human.html")
+    out.write_text(PAGE.replace("%CARDS%", "\n".join(cards)).replace("%NAME%", json.dumps(path.stem + "_human.csv")), encoding="utf-8")
     return out
 
 
 def score(path: Path) -> str:
-    rows = load_csv(path.with_name(path.name.replace("_human.csv", ".csv")))
-    text = path.read_text(encoding="utf-8-sig")
-    first = text.split("\n", 1)[0]  # Excel saves CSV files with ; in some countries
-    filled = list(csv.DictReader(text.splitlines(keepends=True), delimiter=";" if first.count(";") > first.count(",") else ","))
-    parts = []
-    for what, allowed in ALLOWED.items():
-        pairs = [(h, rows[int(r["row"])]) for r in filled if (h := r[f"human_{what}"].strip().lower())]
-        wrong = {h for h, _ in pairs} - allowed
-        if wrong:
-            raise SystemExit(f"human_{what}: only {', '.join(sorted(allowed))}, please. Found: {', '.join(sorted(wrong))}")
-        if pairs:
-            same = sum(h == r[what] for h, r in pairs)
-            reason = {"asks": "read_reason", "verdict": "judge_reason"}[what]
-            parts.append("\n".join([f"{what.upper()}: you and the model agree on {same} of {len(pairs)} ({same / len(pairs):.0%})."]
-                                   + [f"  {r['job']}: you {h}, model {r[what]} ({r[reason]})" for h, r in pairs if h != r[what]]))
+    name = path.name.replace("_human.csv", ".csv")
+    source = next((p for p in (path.with_name(name), ROOT / "results" / name) if p.exists() and p != path), None)
+    if source is None:
+        raise SystemExit(f"The results that belong to it weren't found: {name}")
+    rows, answers, parts = load_csv(source), load_csv(path), []
+    for what, allowed in CHOICES.items():
+        pairs = [(a[what], rows[int(a["row"])]) for a in answers if a[what]]
+        if not pairs:
+            continue
+        if wrong := {h for h, _ in pairs} - set(allowed):
+            raise SystemExit(f"{what}: unknown answer {', '.join(sorted(wrong))}")
+        same = sum(h == model_says(r, what) for h, r in pairs)
+        reason = "judge_reason" if what == "verdict" else "read_reason"
+        parts.append("\n".join([f"{what.upper()}: you and the model agree on {same} of {len(pairs)} ({same / len(pairs):.0%})."]
+                               + [f"  {r['job']}: you {h}, model {model_says(r, what)} ({r[reason]})" for h, r in pairs if h != model_says(r, what)]))
     if not parts:
-        raise SystemExit("Nothing is filled in yet.")
+        raise SystemExit("There are no answers in this file.")
     return "\n\n".join(parts)
+
+
+PAGE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check the grades</title><style>
+:root { color-scheme: light dark; --line: light-dark(#d5d8dc, #444a52); --soft: light-dark(#f3f5f7, #23272c); --accent: light-dark(#0b5cad, #7db7f5); }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 7rem; }
+section { border-top: 1px solid var(--line); padding: 1rem 0 2rem; }
+h2 { font-size: 1.25rem; } h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--soft); padding: .7rem .9rem; border-radius: 6px; }
+.need { margin: 1rem 0; } fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 1rem 0; }
+legend { font-weight: 600; padding: 0 .3rem; } label { display: block; padding: .3rem 0; cursor: pointer; }
+footer { position: fixed; inset: auto 0 0; background: Canvas; border-top: 1px solid var(--line); padding: .7rem 1rem; display: flex; gap: 1rem; justify-content: center; align-items: center; }
+button { font: inherit; padding: .5rem 1.2rem; border-radius: 6px; border: 0; background: var(--accent); color: Canvas; cursor: pointer; }
+</style></head><body>
+<h1>Check the grades</h1>
+<p>Go with your own impression; there is no trick. If you are unsure, choose what is closest. Your answers are kept in this
+browser until you save them. At the end, "Save" downloads a file. Nothing is sent anywhere.</p>
+%CARDS%
+<footer><span id="count" role="status"></span><button id="save">Save</button></footer>
+<script>
+const NAME = %NAME%, KEYS = ["asks", "shows", "verdict"], cards = [...document.querySelectorAll("section")];
+const total = document.querySelectorAll("fieldset").length, inputs = [...document.querySelectorAll("input")];
+let kept = {};
+try { kept = JSON.parse(localStorage.getItem(NAME)) || {}; } catch (e) {}
+for (const i of inputs) if (kept[i.name] === i.value) i.checked = true;
+const count = () => document.getElementById("count").textContent = document.querySelectorAll("input:checked").length + " of " + total + " answered";
+document.addEventListener("change", e => { kept[e.target.name] = e.target.value; try { localStorage.setItem(NAME, JSON.stringify(kept)); } catch (e) {} count(); });
+document.getElementById("save").onclick = () => {
+  const open = [...document.querySelectorAll("fieldset")].find(f => !f.querySelector("input:checked"));
+  if (open && !confirm("Some questions are still open. Save anyway?")) { open.scrollIntoView({block: "center"}); return; }
+  const lines = [["row", ...KEYS].join(",")];
+  cards.forEach((c, n) => lines.push([c.dataset.row, ...KEYS.map(k => c.querySelector(`input[name="${k}-${n}"]:checked`)?.value || "")].join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\\n") + "\\n"], {type: "text/csv"})); a.download = NAME; a.click();
+};
+count();
+</script></body></html>
+"""
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Compare the model's grades with a person's.")
-    p.add_argument("action", choices=["sample", "score"])
+    p.add_argument("action", choices=["page", "score"])
     p.add_argument("file", type=Path)
-    p.add_argument("-n", type=int, default=30)
+    p.add_argument("-n", type=int, default=24)
     args = p.parse_args()
-    print(f"Fill in the two 'human' columns in {sample(args.file, args.n)}" if args.action == "sample" else score(args.file))
+    if args.action == "page":
+        print(f"Open this page in your browser: {page(args.file, args.n)}")
+        return
+    print(score(args.file))
+    keep = ROOT / "results" / args.file.name
+    if keep.resolve() != args.file.resolve():
+        shutil.copy(args.file, keep)
+        print(f"\nYour answers were copied to {keep}")
 
 
 if __name__ == "__main__":

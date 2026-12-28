@@ -66,20 +66,24 @@ Decided before the first run:
 
 Version B hardly ever noticed a second meaning. Two new versions, N and M, use a different step, and there is a new set of examples, `dev2`. The rules above, the prices, the grading and the other versions are unchanged. Why, and how the second run will be judged: [`RESULTS.md`](RESULTS.md#how-the-second-run-will-be-judged-written-down-before-it).
 
+### Changed after the second run
+
+N and M raised too many false alarms and are dropped. One example turned out to test arithmetic. The final test compares A, P and C on a larger held-out set, after a check of the grades by a person: [`RESULTS_2.md`](RESULTS_2.md#how-the-final-test-will-be-read-written-down-before-it).
+
 ## Known limits
 
 - **How annoying a question is, only people can say.** The prices are an assumption. That's why there are three, and why the table shows the price at which it tips over.
 - **The scripted user always notices an assumption that is shown.** Real people skim. C may look better here than in real life.
 - **A wrong guess is only a wasted message here.** If a bot can book, send or delete something, guessing is more expensive, and asking is worth more than this test shows.
 - **Two readings are played equally often.** In real life one is usually more likely, which makes guessing better than here.
-- **A small model reads and grades** by default. It decides whether a reply asks, whether it shows its assumption, and whether the result fits. `check_judge` compares two of these with a person: asking and the final grade.
+- **A small model reads and grades** by default. It decides whether a reply asks, whether it shows its assumption, and whether the result fits. `check_judge` compares all three with a person.
 - **Everything was written with AI help,** the held-out examples too, and by the same author as the prompts.
-- **12 to 14 unclear and 8 minor requests per set are few.** Small differences won't be visible.
+- **12 to 14 unclear requests per development set are few,** and 24 in the held-out set aren't many either. Small differences won't be visible.
 - **The word limit of 150** makes it harder to cover both meanings than in a normal chat.
 
 ## Cost
 
-The first run cost $0.20 (336 conversations, 1,289 calls), plus $0.01 for a trial. The second has 448 conversations and should cost about $0.30 with Claude Haiku 5.5. The real figure is saved next to every result.
+The first run cost $0.20 (336 conversations, 1,289 calls), plus $0.01 for a trial. The second cost $0.29. The final test has 1,080 conversations and should cost about $0.70. The real figure is saved next to every result.
 
 ## Earlier research
 

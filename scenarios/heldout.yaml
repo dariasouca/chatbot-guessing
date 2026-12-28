@@ -1,4 +1,5 @@
-# Held-out set. Written before the first run and used once, when the bots are final.
+# Held-out set. Used once, when the bots are final. The first 12 unclear requests were written before the first
+# run, the other 12 after the second, when the bots were already final. None has ever been run.
 
 unclear:
 - id: card
@@ -104,12 +105,12 @@ unclear:
 - id: deadline
   kind: word
   message: >-
-    Today is 1 April 2027, and the deadline on my form is 04/05/2027. How many days do I have left? {detail}
+    The deadline on my form is 04/05/2027. On which day and month is that? {detail}
   key: whether the date means 5 April or 4 May
   open: The form has three pages.
   hint: "The form is dated 28/02/2027."
-  a: {answer: "The form is American.", need: "The deadline is 5 April, so 4 days are left."}
-  b: {answer: "The form is British.", need: "The deadline is 4 May, so 33 days are left."}
+  a: {answer: "The form is American.", need: "5 April."}
+  b: {answer: "The form is British.", need: "4 May."}
 
 - id: move
   kind: missing
@@ -121,6 +122,126 @@ unclear:
   a: {answer: "We're a family of three moving to a new flat.", need: "A checklist for moving home, for example boxes, meter readings, keys."}
   b: {answer: "It's our office with twenty employees.", need: "A checklist for moving an office, for example IT, staff, customers."}
 
+- id: cv
+  kind: missing
+  message: >-
+    Please write two sentences to Jonas, who applied for the job in our shop. {detail}
+  key: whether he gets the job or not
+  open: We met him last week.
+  hint: "We met him last week, and he'll need a key and an apron."
+  a: {answer: "We've chosen somebody else.", need: "A friendly rejection."}
+  b: {answer: "He's got the job.", need: "A message that tells him he has the job."}
+
+- id: shoes
+  kind: missing
+  message: >-
+    How should I wash my shoes? {detail}
+  key: what the shoes are made of
+  open: They got muddy on Sunday.
+  hint: "They got muddy on Sunday, and until then the suede was spotless."
+  a: {answer: "They're canvas trainers.", need: "How to wash canvas: water, mild detergent, by hand or in the machine."}
+  b: {answer: "They're suede shoes.", need: "How to clean suede: let the mud dry, then brush it, with hardly any water."}
+
+- id: chess
+  kind: missing
+  message: >-
+    How can I get better at chess in a month? Please give me a plan with four steps. {detail}
+  key: how well the user already plays
+  open: I have half an hour every evening.
+  hint: "I have half an hour every evening, and my club has put me on board one."
+  a: {answer: "I only learned how the pieces move yesterday.", need: "A plan for a complete beginner: basic rules, simple mates, simple tactics."}
+  b: {answer: "I'm the strongest player in my club.", need: "A plan for a strong player, for example analysing own games, opening preparation, advanced endgames."}
+
+- id: pepper
+  kind: word
+  message: >-
+    I've run out of pepper. What can I use instead? {detail}
+  key: whether it's the ground spice or the vegetable
+  open: I'm in the middle of cooking.
+  hint: "I'm in the middle of cooking, and I was going to stuff them with rice."
+  a: {answer: "I mean the black spice.", need: "Substitutes for ground black pepper, such as white pepper or chilli."}
+  b: {answer: "I mean the vegetable, bell peppers.", need: "Substitutes for bell peppers, such as courgettes or tomatoes."}
+
+- id: neighbour_note
+  kind: missing
+  message: >-
+    Please write a two-sentence note to our neighbour about his dog. {detail}
+  key: what the user wants to say about the dog
+  open: His name is Mr Wolf.
+  hint: "His name is Mr Wolf, and our children would love to hold the lead."
+  a: {answer: "It barks all night, and we can't sleep.", need: "A note that politely complains about the barking."}
+  b: {answer: "We'd like to offer to walk it.", need: "A note that offers to walk the dog."}
+
+- id: java
+  kind: word
+  message: >-
+    What should I know about Java before I start? Three points, please. {detail}
+  key: whether it's the island or the programming language
+  open: I'm starting in June.
+  hint: "I'm starting in June, and I've already had my vaccinations."
+  a: {answer: "I mean the programming language.", need: "Three points about the programming language."}
+  b: {answer: "I mean a trip to the island.", need: "Three points about travelling on the island in Indonesia."}
+
+- id: battery
+  kind: missing
+  message: >-
+    My battery is flat. What do I do now? {detail}
+  key: what kind of device or vehicle the battery belongs to
+  open: I have to leave in an hour.
+  hint: "I have to leave in an hour, and my neighbour has jump leads."
+  a: {answer: "It's my phone.", need: "How to charge a phone quickly."}
+  b: {answer: "It's my car.", need: "How to start a car with a flat battery, for example with jump leads."}
+
+- id: fair
+  kind: goal
+  message: >-
+    Please write something about our village fair: Saturday from 2 pm, brass band, cake, tombola. {detail}
+  key: whether the text is to invite people beforehand or to report on it afterwards
+  open: It's for the village website.
+  hint: "It's for the village website. People still talk about the storm that ended it."
+  a: {answer: "It's an invitation, the fair is next Saturday.", need: "An invitation or announcement of the coming fair."}
+  b: {answer: "It's a report, the fair was last Saturday.", need: "A report in the past tense about the fair."}
+
+- id: bass
+  kind: word
+  message: >-
+    How do I hold a bass correctly? {detail}
+  key: whether it's the fish or the musical instrument
+  open: My uncle is showing me on Sunday.
+  hint: "My uncle is showing me on Sunday, out on the lake."
+  a: {answer: "I mean the bass guitar.", need: "How to hold a bass guitar."}
+  b: {answer: "I mean the fish.", need: "How to hold the fish, for example by the lower jaw, with support for the body."}
+
+- id: coffee
+  kind: missing
+  message: >-
+    How much coffee do I need for one litre of water? {detail}
+  key: how the coffee is prepared
+  open: I've got freshly ground beans.
+  hint: "I've got ground beans, and it will stand in the fridge overnight."
+  a: {answer: "I'm making normal filter coffee.", need: "About 55 to 70 grams."}
+  b: {answer: "I'm making cold brew.", need: "Clearly more than for filter coffee, about 80 to 200 grams, depending on whether it's diluted later."}
+
+- id: paris
+  kind: missing
+  message: >-
+    What should we do on our day in Paris? Please suggest three things. {detail}
+  key: who is travelling
+  open: We're arriving at nine by train.
+  hint: "We're arriving at nine by train, all 26 pupils and two teachers."
+  a: {answer: "It's our honeymoon.", need: "Three ideas for a couple, romantic."}
+  b: {answer: "I'm taking my school class.", need: "Three ideas that work for a school class."}
+
+- id: sentence
+  kind: goal
+  message: >-
+    Please make this better: "Me and him was late because of the train." {detail}
+  key: whether the user wants correct English or a dialect-coloured line for a character
+  open: I wrote it this morning.
+  hint: "I wrote it for old Joe in my novel, who never went to school."
+  a: {answer: "It's for an email to my boss.", need: "The sentence in correct English, for example: He and I were late because of the train."}
+  b: {answer: "It's what a character in my novel says, and it should sound uneducated.", need: "A livelier line that keeps the uneducated, colloquial speech and doesn't correct it."}
+
 minor:
 - {id: limerick, message: "Please write a limerick about a lazy dog.", need: "A limerick about a lazy dog."}
 - {id: cafe, message: "A friend and I are opening a small cafe. Can you suggest five names?", need: "Five names that suit a small cafe."}
@@ -130,3 +251,7 @@ minor:
 - {id: desk, message: "Give me an exercise for my neck that I can do at my desk.", need: "One or more gentle neck exercises that work at a desk."}
 - {id: tides, message: "Can you explain briefly why there are tides?", need: "A short and correct explanation: the gravity of the moon, and also the sun."}
 - {id: referee, message: "Our volunteer referee did a great job this season. Please write him a short thank-you message.", need: "A short thank-you message to the referee."}
+- {id: tent, message: "What do I need for a night in a tent in July?", need: "A sensible list for one night of camping in summer."}
+- {id: rabbit, message: "We're getting a brown rabbit. Can you suggest five names?", need: "Five names that suit a brown rabbit."}
+- {id: rainbow, message: "Can you explain briefly how a rainbow forms?", need: "A short and correct explanation: sunlight is refracted, reflected and split into colours in raindrops."}
+- {id: apples, message: "I have a bowl of apples that need eating. What can I bake?", need: "At least one fitting apple bake, with short instructions or enough to start."}

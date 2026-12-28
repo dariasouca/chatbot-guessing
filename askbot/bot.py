@@ -120,7 +120,7 @@ def two_people_note(found: dict, show: bool) -> str:
 
 
 VERSIONS = "APBNCMQS"
-IN_USE = "APNCMQS"  # B failed in the first run
+IN_USE = "APCQS"  # B failed in the first run, N and M in the second
 
 
 def make_bot(version: str, llm, helper):
