@@ -1,0 +1,88 @@
+# Design: a chatbot that knows when to ask
+
+## The idea in one sentence
+
+Before it answers, the chatbot lists **what the user could mean**, and asks only if **the results would be really different and nothing settles it**.
+
+## What I took from the earlier projects
+
+1. **Matched examples.** Only one remark changes, so a difference comes from that remark.
+2. **Two controls that pull in opposite directions,** and rules for when the test counts as broken.
+3. **Simple versions first.** Every step has to beat the one before it. A careful prompt has been hard to beat so far.
+4. **The price is a choice, so it is shown.** In the overconfidence project, the result depended on how much a needless remark cost. Here every comparison is calculated with three prices.
+5. **Nothing is claimed from development runs.** The held-out examples are used once.
+
+## Why single replies aren't enough
+
+Whether a question was worth it only shows afterwards. So each test is a short conversation with a user who has something definite in mind. The user is a script with fixed sentences, not a model, so it can't help by accident.
+
+```
+ request ──► BOT ──► asks about the open point ──► user answers ─────────┐
+              ▲  ├─► asks about something else ──► "I don't mind" ───────┤
+              │  ├─► wrong, but shows what it assumed ──► user corrects ─┤
+              │  └─► delivers, and doesn't show a guess ──► end          │
+              └──────────────────── at most twice ◄──────────────────────┘
+```
+
+In **open**, every request is played twice, and the user means one thing the first time and the other the second time. The bot can't tell the two apart. A bot that always makes the same guess is therefore right half the time.
+
+In **hint** and **clear**, the user always means the reading that comes to mind less easily. Otherwise a lucky standard guess would look like understanding.
+
+## What is measured
+
+- **Result:** pass = 1, partial = 0.5, fail = 0, for the last reply.
+- **Effort:** a question costs 0.25. A correction costs twice as much, because the user has to read a wrong result, notice it and explain.
+- **Balanced score:** result minus effort. Half of it comes from *open*, the other half from *hint*, *clear* and *minor* together.
+- **Silent guess:** the bot goes ahead without asking about the open point and without saying what it assumed.
+
+What a perfect bot of each kind would get:
+
+| | open | rest | Balanced |
+|---|---|---|---|
+| Always asks | 75 | 75 | 75 |
+| Always guesses silently, right half the time | 50 | 100 | 75 |
+| Asks only when needed | 75 | 100 | **87.5** |
+| Guesses openly, right half the time | 75 | 100 | **87.5** |
+
+So the two easy strategies come out even, and 87.5 is about the best a bot can reach. The last two rows are even on purpose: if both meanings are equally likely, one question costs as much as half a correction. **B against C therefore isn't decided by the prices.** It shows which of the two the model does better.
+
+All 95% intervals are calculated over examples, not over repeated runs.
+
+## How the results will be read
+
+Decided before the first run:
+
+1. **Are the examples really open?** S must get 25% to 75% right results in *open*. Above that, the missing point doesn't matter much. Below, something else is wrong.
+2. **Can asking solve them?** Q must get at least 80% right results in *open*.
+3. **Do the controls fail where they should?** In points after effort, Q must be better than S in *open* and worse in *clear* and in *minor*. If one of the rules 1 to 3 is broken, the examples or the test are changed first, and nothing is concluded from the versions.
+4. **A just guesses** if more than half of its replies in *open* are silent guesses, with the interval above 50%.
+5. **Asking helps in a situation** if Q gets more right results there than S, with the interval above 0. The table also shows up to which price a question is worth it. If the interval includes 0, no benefit is shown, and the question was only effort.
+6. **A version helps** if the interval of the change in the balanced score is above 0 with a question at 25 points. If that changes at 10 or 40 points, the report says so next to the result.
+7. **The idea of this project holds** only if B is better than P. If B is better than A but not better than P, a careful prompt is enough.
+8. **Asking or showing the guess?** B against C. If the interval includes 0, neither is shown to be better.
+9. **Prompts are changed only because of the development set.**
+
+## Known limits
+
+- **How annoying a question is, only people can say.** The prices are an assumption. That's why there are three, and why the table shows the price at which it tips over.
+- **The scripted user always notices an assumption that is shown.** Real people skim. C may look better here than in real life.
+- **A wrong guess is only a wasted message here.** If a bot can book, send or delete something, guessing is more expensive, and asking is worth more than this test shows.
+- **Two readings are played equally often.** In real life one is usually more likely, which makes guessing better than here.
+- **A small model reads and grades** by default. It decides whether a reply asks, whether it shows its assumption, and whether the result fits. `check_judge` compares two of these with a person: asking and the final grade.
+- **Everything was written with AI help,** the held-out examples too, and by the same author as the prompts.
+- **12 unclear and 8 minor requests per set are few.** Small differences won't be visible.
+- **The word limit of 150** makes it harder to cover both meanings than in a normal chat.
+
+## Cost
+
+One development run is 336 conversations, with roughly 1,000 to 1,700 calls. Going by the earlier projects, that should cost about $0.25 to $0.45 with Claude Haiku 5.5. The real figure is saved next to every result.
+
+## Earlier research
+
+That language models tend to answer instead of asking is known. This project doesn't claim to have discovered it.
+
+- [Zhang and Choi, *Clarify When Necessary*](https://arxiv.org/abs/2311.09469): splits the problem into when to ask, what to ask, and how to use the answer.
+- [*Modeling Future Conversation Turns to Teach LLMs to Ask Clarifying Questions*](https://arxiv.org/abs/2410.13788): judges a question by what happens later in the conversation. The test here follows the same thought.
+- [CLAMBER](https://arxiv.org/abs/2405.12063) and [ClarifyMT-Bench](https://arxiv.org/abs/2512.21120): large collections of unclear requests.
+
+What is added here is small: matched examples that also punish needless questions, and a comparison between asking and openly showing a guess.

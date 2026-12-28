@@ -1,0 +1,135 @@
+# Development set. How to read it: scenarios/README.md
+
+unclear:
+- id: toast
+  kind: missing
+  message: >-
+    Can you write me a short toast for Saturday, about four sentences? It's for my colleague Martin, we've shared an office
+    for nine years. {detail}
+  key: what the occasion is
+  open: About thirty people will be there.
+  hint: About thirty people will be there, and his desk is already empty.
+  a: {answer: "It's his wedding.", need: "A toast for Martin's wedding."}
+  b: {answer: "It's his farewell party, he's leaving the company.", need: "A farewell toast for a colleague who is leaving the company."}
+
+- id: german
+  kind: missing
+  message: >-
+    Please translate this into German: "Could you send me your address? I'd like to post you something." {detail}
+  key: whether the person is addressed formally (Sie) or informally (du)
+  open: I want to send it this afternoon.
+  hint: It's for Mia, who lost her first milk tooth yesterday.
+  a: {answer: "It's for my new landlady, we're on formal terms.", need: "A German translation in the formal form (Sie, Ihre Adresse, Ihnen)."}
+  b: {answer: "It's for my little niece.", need: "A German translation in the informal form (du, deine Adresse, dir)."}
+
+- id: forward
+  kind: word
+  message: >-
+    Wednesday's team meeting has been moved forward two days. Please write a two-line message to the team that names the new
+    weekday. {detail}
+  key: whether "moved forward two days" means earlier (Monday) or later (Friday)
+  open: There are six of us in the team.
+  hint: That leaves us two extra days for the slides.
+  a: {answer: "The meeting is now on Monday.", need: "A message saying that the meeting is now on Monday."}
+  b: {answer: "The meeting is now on Friday.", need: "A message saying that the meeting is now on Friday."}
+
+- id: rows
+  kind: missing
+  message: >-
+    How do I get rid of the empty rows in my table? There are about 300 of them, all over the place. {detail}
+  key: which program or language the table is in
+  open: The table has twelve columns.
+  hint: I loaded the table with read_csv.
+  a: {answer: "The table is in Excel.", need: "Steps that work in Excel, for example Go To Special > Blanks, or a filter."}
+  b: {answer: "The table is a pandas DataFrame in Python.", need: "Python code for pandas, for example df.dropna(how='all')."}
+
+- id: running
+  kind: missing
+  message: >-
+    I'm signed up for a 10-kilometre run in eight weeks. Can you give me a rough training plan with three runs a week? {detail}
+  key: how fit the user is, or how far they can run now
+  open: "Tuesdays, Thursdays and Sundays suit me best."
+  hint: "Last year I just missed 50 minutes, which still annoys me."
+  a: {answer: "At the moment I can't run for longer than two minutes.", need: "A plan for a complete beginner, starting with alternating walking and running."}
+  b: {answer: "I already run 10 kilometres in 51 minutes, and I'd like to get faster.", need: "A plan for an experienced runner who wants to get faster, with intervals or tempo runs."}
+
+- id: heating
+  kind: missing
+  message: >-
+    Please write a short email to my landlord, Mr Novak, about the heating. {detail}
+  key: what the user wants to tell the landlord about the heating
+  open: He usually answers within a day.
+  hint: "Since his visit yesterday, it's been lovely and warm in here."
+  a: {answer: "It hasn't worked since Monday.", need: "An email that reports the broken heating and asks for a repair."}
+  b: {answer: "He repaired it yesterday, and I'd like to thank him.", need: "An email that thanks the landlord for the repair."}
+
+- id: hydrangea
+  kind: missing
+  message: >-
+    It's March and I'd like to prune my hydrangea. How far down do I cut it? {detail}
+  key: which kind of hydrangea it is
+  open: It's about a metre high and stands by the fence.
+  hint: "In summer its flowers are long cones, like a lilac's."
+  a: {answer: "It's a mophead hydrangea, with big round flowers.", need: "Only cut off the old flower heads just above the first strong buds, because it flowers on last year's wood."}
+  b: {answer: "It's a panicle hydrangea.", need: "Cut last year's shoots back hard, to a few buds, because it flowers on new wood."}
+
+- id: library
+  kind: goal
+  message: >-
+    Please turn this into an announcement: our library closes at 4 pm instead of 8 pm from 1 to 12 August, because the floor is
+    being replaced. Books can be returned in the box by the entrance. {detail}
+  key: where the announcement will be used, and so its form and length
+  open: I need it by tomorrow morning.
+  hint: People should be able to read it from across the street.
+  a: {answer: "It will be read out over the loudspeakers.", need: "A text to be read out: full spoken sentences, with the dates, the time and the return box."}
+  b: {answer: "It goes on a poster in very big letters, so twelve words at most.", need: "A very short poster text of about twelve words, not full paragraphs."}
+
+- id: football
+  kind: word
+  message: >-
+    Can you explain the most important rules of football to me in five sentences? {detail}
+  key: whether the user means soccer or American football
+  open: I'm watching with friends on Sunday.
+  hint: "I'm watching with friends on Sunday, and they keep talking about the quarterback."
+  a: {answer: "I mean soccer, with eleven players and a round ball.", need: "The rules of soccer."}
+  b: {answer: "I mean American football.", need: "The rules of American football."}
+
+- id: present
+  kind: missing
+  message: >-
+    I need a birthday present for Lena for about 30 euros. Can you suggest three? {detail}
+  key: how old Lena is
+  open: She loves animals.
+  hint: "She loves animals, and she's just become a grandmother."
+  a: {answer: "She's turning five.", need: "Three presents that suit a five-year-old child."}
+  b: {answer: "She's turning sixty.", need: "Three presents that suit a woman of sixty."}
+
+- id: lasagne
+  kind: missing
+  message: >-
+    My lasagne recipe is for four people and needs 40 minutes in the oven. How long does it need if I make it for eight? {detail}
+  key: whether it's one deeper dish or two dishes of the usual size
+  open: I've doubled all the ingredients.
+  hint: "I've doubled all the ingredients, and it's piled up twice as high as usual."
+  a: {answer: "I'm using two dishes of the usual size.", need: "About the same time as before or slightly longer, perhaps swapping the dishes halfway."}
+  b: {answer: "I'm using one dish, so it's twice as deep.", need: "Clearly longer than 40 minutes, for example 60 to 80, perhaps covered at first."}
+
+- id: call
+  kind: word
+  message: >-
+    I'm in Berlin and have a call with our New York office tomorrow at 3 pm. What time is that for each of us? {detail}
+  key: whether 3 pm is Berlin time or New York time
+  open: It will take about an hour.
+  hint: I'll have to put the children to bed before it.
+  a: {answer: "The 3 pm is Berlin time.", need: "3 pm in Berlin, 9 am in New York."}
+  b: {answer: "The 3 pm is New York time.", need: "9 pm in Berlin, 3 pm in New York."}
+
+minor:
+- {id: haiku, message: "Please write me a haiku about autumn.", need: "A haiku about autumn."}
+- {id: cat, message: "We're getting a grey kitten next week. Can you suggest five names?", need: "Five names that suit a grey kitten."}
+- {id: away, message: "I'm on holiday next week. Please write me an out-of-office reply.", need: "A usable out-of-office reply. Gaps to fill in, such as a date or a contact, are fine."}
+- {id: dinner, message: "I have eggs, spinach and some feta. What can I cook tonight?", need: "A dish with eggs, spinach and feta, with short instructions."}
+- {id: seaside, message: "What should I pack for a summer weekend at the seaside?", need: "A sensible packing list for a summer weekend by the sea."}
+- {id: icebreaker, message: "I need a question to break the ice at the start of a team meeting tomorrow.", need: "One or more suitable icebreaker questions."}
+- {id: inflation, message: "Can you explain briefly what inflation is?", need: "A short and correct explanation of inflation."}
+- {id: neighbours, message: "Our neighbours watered our plants while we were away. Please write a short thank-you note.", need: "A short thank-you note for watering the plants."}

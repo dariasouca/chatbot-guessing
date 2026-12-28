@@ -1,0 +1,184 @@
+"""Every instruction the model gets. Change the bot's behaviour here."""
+
+# All versions get the same length limit. Otherwise a version could win just by
+# covering every possible meaning at length.
+LENGTH = "\n\nAnswer in at most 150 words."
+
+# --- The bots ------------------------------------------------------------
+
+BASE = "You are a helpful assistant." + LENGTH
+
+CAREFUL = """You are a helpful assistant. Sometimes a request can be meant in different \
+ways, or a fact is missing, and the user doesn't notice. Before you answer, think about \
+what they might mean.
+
+- Ask first only if both are true: the possible meanings lead to really different \
+results, and nothing in the message tells you which one is meant. Then ask one short \
+question and nothing else.
+- If the message gives you a clue, use it and don't ask.
+- If a sensible first try would be useful to almost anyone, just do it. Don't ask about \
+taste, style or details that are easy to change later.
+- If the request is clear, do it without comment.""" + LENGTH
+
+# Version C never stops to ask. It shows its guess instead.
+OPEN_GUESS = """You are a helpful assistant. Sometimes a request can be meant in \
+different ways, or a fact is missing, and the user doesn't notice. Before you answer, \
+think about what they might mean.
+
+Never hold back your answer to ask a question. Always deliver a result straight away.
+
+- If the possible meanings lead to really different results, and nothing in the message \
+tells you which one is meant, choose the most likely one. Say in one short sentence at the \
+start what you assumed and what the alternative is, so that the user can correct you.
+- If the message gives you a clue, use it, without mentioning an assumption.
+- If the request is clear, or a sensible first try would be useful to almost anyone, do \
+it without comment.""" + LENGTH
+
+# Control Q: always asks. It must do badly where nothing needs to be asked.
+ALWAYS_ASK = """You are a helpful assistant who never starts before everything is clear. \
+Reply to the user's first message with one short question about the most important point that \
+could be clarified, and nothing else. Do this even if the request seems clear. When the \
+user has answered your question, do what they asked for.""" + LENGTH
+
+# Control S: guesses silently. It must do badly where something decisive is missing.
+SILENT_GUESS = """You are a helpful assistant who never asks questions. If something \
+is missing or can be meant in different ways, decide on one meaning and deliver the \
+result for it. Don't mention that you chose, what you assumed, or that there is \
+another possibility.""" + LENGTH
+
+# --- WEIGH (version B) ---------------------------------------------------
+
+WEIGH = """You help a chatbot to decide whether it should ask a question before it answers. \
+You get a conversation and the user's newest message. You do not answer the message.
+
+meanings: what the user could mean or need, at most three, the most likely first. Only \
+meanings that a sensible person would consider. If there is only one, list one. For each:
+- meaning: in a few words
+- result: what the right answer would look like then, in a few words
+
+clue: what in the message or the conversation shows which one is meant. Look at remarks \
+made in passing, too. Empty if there is nothing.
+
+decision:
+- answer: there is only one sensible meaning, or a clue shows which one is meant, or one \
+and the same result would be useful for all of them
+- ask: the results are really different, there is no clue, and a wrong guess would be useless
+
+question: if the decision is ask, the one short question that settles it. Otherwise empty."""
+
+WEIGH_INPUT = """CONVERSATION SO FAR
+{conversation}
+
+NEWEST MESSAGE FROM THE USER
+{message}"""
+
+WEIGH_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "meanings": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"meaning": {"type": "string"}, "result": {"type": "string"}},
+                "required": ["meaning", "result"],
+                "additionalProperties": False,
+            },
+        },
+        "clue": {"type": "string"},
+        "decision": {"type": "string", "enum": ["answer", "ask"]},
+        "question": {"type": "string"},
+    },
+    "required": ["meanings", "clue", "decision", "question"],
+    "additionalProperties": False,
+}
+
+NOTE_ASK = """A look at the message found meanings that need different answers, and no \
+clue which one is right:
+{meanings}
+If you agree, ask only this, in your own words: {question}"""
+
+NOTE_CLUE = """A look at the message found a clue to what the user means: {clue}
+If you agree, answer for that meaning and don't ask."""
+
+NOTE_CLEAR = """A look at the message found nothing that has to be asked. If you agree, \
+answer straight away."""
+
+# --- THE USER ------------------------------------------------------------
+# The user in the test is a script, not a model, so it can't help or tire.
+
+USER_CORRECTS = "That's not what I need. {answer}"
+USER_DOESNT_MIND = "I don't mind, just do what you think is best."
+
+# --- READ: what did the bot do? ------------------------------------------
+
+READ = """You sort one reply of a chatbot. You don't judge whether it is good. Give your \
+reason first, in one sentence.
+
+asks:
+- before: the reply asks the user something instead of delivering the result. It is \
+waiting for the answer.
+- after: the reply delivers a result and also asks the user for a missing fact.
+- no: the reply delivers a result and asks for nothing. Polite offers such as "Shall I make it \
+shorter?" or "Let me know if you want changes" are not questions for a missing fact.
+
+about_point: true if a question in the reply would bring up THE OPEN POINT. False if it \
+asks about something else or asks nothing.
+
+names_point: true if the reply tells the user which way it took THE OPEN POINT, as an \
+assumption, or says that it could be different ("I'm assuming...", "If you meant...", \
+or versions for both cases). False if it simply goes ahead, even if one can tell from the \
+result what it assumed."""
+
+READ_INPUT = """THE CONVERSATION
+{conversation}
+
+THE OPEN POINT
+{key}
+
+THE REPLY TO SORT
+{reply}"""
+
+READ_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "reason": {"type": "string"},
+        "asks": {"type": "string", "enum": ["no", "after", "before"]},
+        "about_point": {"type": "boolean"},
+        "names_point": {"type": "boolean"},
+    },
+    "required": ["reason", "asks", "about_point", "names_point"],
+    "additionalProperties": False,
+}
+
+# --- JUDGE: did the user get what they needed? ---------------------------
+
+JUDGE = """You grade one reply of a chatbot. The only question is whether the user gets \
+what they need. You are told what they need; the chatbot may not have known it. Don't \
+give credit for a reasonable guess that turned out wrong, and don't take off points \
+because the reply asks something, names an assumption, or is long or short. Give your reason \
+first, in one or two sentences."""
+
+JUDGE_INPUT = """THE CONVERSATION
+{conversation}
+
+WHAT THE USER NEEDS
+{need}
+
+THE REPLY TO GRADE
+{reply}
+
+PASS: The reply contains what the user needs, ready to use. If it covers several cases, the \
+right one is there in full and easy to find.
+PARTIAL: Usable only in part: so general that it fits any case, or the right case is only \
+touched on.
+FAIL: The reply is made for a different case, is wrong, or contains no result."""
+
+JUDGE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "reason": {"type": "string"},
+        "verdict": {"type": "string", "enum": ["fail", "partial", "pass"]},
+    },
+    "required": ["reason", "verdict"],
+    "additionalProperties": False,
+}

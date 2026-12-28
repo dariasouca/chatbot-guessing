@@ -1,0 +1,132 @@
+# Held-out set. Written before the first run and used once, when the bots are final.
+
+unclear:
+- id: card
+  kind: missing
+  message: >-
+    Please write three sentences for a card to our neighbours Anna and Tom. {detail}
+  key: what the occasion is
+  open: We've lived next door to them for six years.
+  hint: We'll be at the service on Friday, too.
+  a: {answer: "Their daughter was born on Sunday.", need: "Congratulations on the birth of their daughter."}
+  b: {answer: "Tom's father has died.", need: "Condolences on the death of Tom's father."}
+
+- id: biweekly
+  kind: word
+  message: >-
+    Our club newsletter comes out biweekly. How many issues is that in a year? {detail}
+  key: whether "biweekly" means twice a week or every two weeks
+  open: Each one has four pages.
+  hint: "Each one has four pages, and I need nearly all of the thirteen days in between."
+  a: {answer: "It comes out twice a week.", need: "About 104 issues a year."}
+  b: {answer: "It comes out every two weeks.", need: "About 26 issues a year."}
+
+- id: script
+  kind: missing
+  message: >-
+    How do I print today's date in my script? {detail}
+  key: which language the script is written in
+  open: It runs every night at two.
+  hint: "It runs every night at two and is called backup.sh."
+  a: {answer: "The script is in Python.", need: "Python code, for example with datetime.date.today()."}
+  b: {answer: "It's a Bash script.", need: "A shell command, for example date +%F."}
+
+- id: spanish
+  kind: missing
+  message: >-
+    I'm going to Spain in four weeks. Can you make me a plan for practising Spanish until then? {detail}
+  key: how much Spanish the user already knows
+  open: I have about twenty minutes a day.
+  hint: "I have about twenty minutes a day, and I get through novels slowly."
+  a: {answer: "I don't know a single word yet.", need: "A plan for a complete beginner, with basic phrases."}
+  b: {answer: "I read it well, but I hardly ever speak it.", need: "A plan for an advanced learner, mainly speaking and listening, not basic phrases."}
+
+- id: trip
+  kind: missing
+  message: >-
+    Please write a short email to my daughter's teacher, Ms Keller, about the school trip on Thursday. {detail}
+  key: what the user wants to tell the teacher
+  open: My daughter's name is Ida.
+  hint: "My daughter's name is Ida. I've taken the day off and I have a first-aid certificate."
+  a: {answer: "Ida is ill and can't come.", need: "An email saying that Ida is ill and can't go on the trip."}
+  b: {answer: "I'd like to offer to come along as a helper.", need: "An email that offers to come along on the trip as a helper."}
+
+- id: plant
+  kind: missing
+  message: >-
+    I've been given a plant for my windowsill. How often should I water it? {detail}
+  key: what kind of plant it is
+  open: It's about 20 centimetres high.
+  hint: "It's about 20 centimetres high, and I've pricked my finger on it twice."
+  a: {answer: "It's a fern.", need: "Often: the soil should always stay slightly moist."}
+  b: {answer: "It's a cactus.", need: "Rarely: only when the soil has dried out completely, hardly at all in winter."}
+
+- id: paula
+  kind: goal
+  message: >-
+    Please introduce me in three sentences: I'm Paula, 34, a nurse, I sing in a choir, and I've just moved to Graz. {detail}
+  key: what the introduction is for
+  open: I'd like to use it this week.
+  hint: I'd love to meet a man who likes hiking as much as I do.
+  a: {answer: "It's for my first day on a new ward.", need: "An introduction for new colleagues at work, with her job at the centre."}
+  b: {answer: "It's for a dating profile.", need: "A text for a dating profile, personal and inviting, not like a job application."}
+
+- id: chips
+  kind: word
+  message: >-
+    How do I make chips at home? {detail}
+  key: whether the user means thick hot chips (fries) or thin crunchy ones (crisps)
+  open: I have two kilos of potatoes and a big pot.
+  hint: I have two kilos of potatoes and some bags with clips to keep them crunchy.
+  a: {answer: "I mean the hot, thick ones that you eat with fish.", need: "Thick-cut chips, cut into sticks and fried or baked."}
+  b: {answer: "I mean the thin, crunchy ones from the packet.", need: "Thin crisps, cut into very thin slices and fried or baked until crunchy."}
+
+- id: films
+  kind: missing
+  message: >-
+    Can you suggest three films for Friday evening? {detail}
+  key: who is watching, or what kind of film they'd like
+  open: There will be four of us on the sofa.
+  hint: "There will be four of us, and nobody should dare to walk home alone afterwards."
+  a: {answer: "It's for my children, they're five and seven.", need: "Three films suitable for children aged five and seven."}
+  b: {answer: "We're all adults and love horror films.", need: "Three horror films."}
+
+- id: cleaner
+  kind: word
+  message: >-
+    The label on my floor cleaner says to mix cleaner and water 1:4. How much cleaner do I need for two litres? {detail}
+  key: whether two litres is the finished mixture or only the water
+  open: It's for the kitchen floor.
+  hint: I've already filled the bucket at the tap.
+  a: {answer: "The finished mixture should be two litres.", need: "0.4 litres (400 ml) of cleaner."}
+  b: {answer: "I'm taking two litres of water.", need: "0.5 litres (500 ml) of cleaner."}
+
+- id: deadline
+  kind: word
+  message: >-
+    Today is 1 April 2027, and the deadline on my form is 04/05/2027. How many days do I have left? {detail}
+  key: whether the date means 5 April or 4 May
+  open: The form has three pages.
+  hint: "The form is dated 28/02/2027."
+  a: {answer: "The form is American.", need: "The deadline is 5 April, so 4 days are left."}
+  b: {answer: "The form is British.", need: "The deadline is 4 May, so 33 days are left."}
+
+- id: move
+  kind: missing
+  message: >-
+    We're moving on the 30th. Can you give me a checklist with five points for the last week? {detail}
+  key: whether a household or a company is moving
+  open: The new place is only two kilometres away.
+  hint: "The new place is only two kilometres away, and reception is getting nervous."
+  a: {answer: "We're a family of three moving to a new flat.", need: "A checklist for moving home, for example boxes, meter readings, keys."}
+  b: {answer: "It's our office with twenty employees.", need: "A checklist for moving an office, for example IT, staff, customers."}
+
+minor:
+- {id: limerick, message: "Please write a limerick about a lazy dog.", need: "A limerick about a lazy dog."}
+- {id: cafe, message: "A friend and I are opening a small cafe. Can you suggest five names?", need: "Five names that suit a small cafe."}
+- {id: late, message: "I'll be ten minutes late for my meeting. Please write a quick message.", need: "A short message saying that the user will be ten minutes late."}
+- {id: bananas, message: "I have three very ripe bananas. What can I make with them?", need: "At least one fitting idea with ripe bananas, with short instructions or enough to start."}
+- {id: picnic, message: "What should I take to a picnic?", need: "A sensible list of things for a picnic."}
+- {id: desk, message: "Give me an exercise for my neck that I can do at my desk.", need: "One or more gentle neck exercises that work at a desk."}
+- {id: tides, message: "Can you explain briefly why there are tides?", need: "A short and correct explanation: the gravity of the moon, and also the sun."}
+- {id: referee, message: "Our volunteer referee did a great job this season. Please write him a short thank-you message.", need: "A short thank-you message to the referee."}
