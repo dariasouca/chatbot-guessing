@@ -20,7 +20,8 @@ def options(description: str, repeats: int) -> argparse.ArgumentParser:
     p.add_argument("--versions", nargs="*", default=list(IN_USE), choices=list(VERSIONS))
     p.add_argument("--repeats", type=int, default=repeats)
     p.add_argument("--answer-model", default=TEST_MODEL)
-    p.add_argument("--judge-model", default=TEST_MODEL, help="reads and grades the replies")
+    p.add_argument("--judge-model", default=TEST_MODEL, help="grades the last reply")
+    p.add_argument("--read-model", default=TEST_MODEL, help="sorts the replies: does it ask, does it show its guess")
     p.add_argument("--helper-model", default=HELPER_MODEL, help="does the WEIGH step")
     p.add_argument("--max-cost", type=float, default=2.0, help="stop above this estimated cost (dollars)")
     p.add_argument("--workers", type=int, default=4, help="conversations at the same time")
@@ -50,14 +51,15 @@ def pick(items: list[dict], ids: list[str] | None) -> list[dict]:
 
 
 def run(args, test: str, fields: list[str], jobs: dict, tables, line, fake_reply: str) -> None:
-    """jobs: {name: function(llm, helper, judge) -> row}. One row per conversation."""
+    """jobs: {name: function(llm, helper, judge, reader) -> row}. One row per conversation."""
     if args.fake:
-        llm, helper, judge = FakeLLM(fake_reply), FakeLLM(), FakeLLM()
+        llm, helper, judge, reader = FakeLLM(fake_reply), FakeLLM(), FakeLLM(), FakeLLM()
     else:
         USAGE.max_cost = args.max_cost
         llm = ClaudeLLM(args.answer_model)
         helper = ClaudeLLM(args.helper_model, effort="low")
         judge = ClaudeLLM(args.judge_model, effort="low")
+        reader = ClaudeLLM(args.read_model, effort="low")
 
     ending = f"_{test}-{args.set}{'-regraded' if args.replies else ''}{'_fake' if args.fake else ''}.csv"
     folder = ROOT / "results"
@@ -84,7 +86,7 @@ def run(args, test: str, fields: list[str], jobs: dict, tables, line, fake_reply
             writer.writerows(sorted(done.values(), key=lambda r: order.get(r["job"], len(order))))
         if not args.fake:
             out.with_suffix(".cost.txt").write_text(
-                f"{cost_before}answer={args.answer_model} judge={args.judge_model} helper={args.helper_model} "
+                f"{cost_before}answer={args.answer_model} judge={args.judge_model} read={args.read_model} helper={args.helper_model} "
                 f"repeats={args.repeats}\n{USAGE.report()}\n" + "".join(f"  {p}\n" for p in problems))
 
     def add(row: dict) -> str:
@@ -93,7 +95,7 @@ def run(args, test: str, fields: list[str], jobs: dict, tables, line, fake_reply
         return line(row)
 
     def start(name, job):
-        return lambda: {"job": name, **job(llm, helper, judge)}
+        return lambda: {"job": name, **job(llm, helper, judge, reader)}
 
     todo = {name: start(name, job) for name, job in jobs.items() if name not in done}
     problems += run_jobs(todo, add, args.workers)

@@ -249,6 +249,33 @@ def test_check_judge_round_trip(tmp_path):
     assert short.count("<fieldset>") == 2 and text.count("<fieldset>") == 6
     human = tmp_path / "run_human.csv"
     human.write_text("row,asks,shows,verdict\n0,no,no,pass\n1,no,,pass\n")
+    seen = check_judge.page(path, 10, skip={"toast 1"}).read_text(encoding="utf-8")
+    assert seen.count("<section") == 1
     result = check_judge.score(human)
     assert "ASKS: you and the model agree on 2 of 2" in result and "SHOWS: you and the model agree on 1 of 1" in result
     assert "VERDICT: you and the model agree on 1 of 2" in result and "you pass, model fail" in result
+
+
+def test_another_model_grades_the_same_conversations(tmp_path, monkeypatch):
+    import csv
+    row, _, item = play(1, ["What's the occasion?", "Farewell!"], [read("before", True), read(), grade("fail")])
+    with (tmp_path / "run.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["job"] + talks.FIELDS)
+        w.writeheader()
+        w.writerow({"job": "toast 1", **row})
+    human = tmp_path / "run_human.csv"
+    human.write_text("row,asks,shows,verdict\n0,,,pass\n")
+    (tmp_path / "results").mkdir()
+    monkeypatch.setattr(check_judge, "ROOT", tmp_path)
+    judge = Script(grade("pass"))
+    assert "agree on 1 of 1" in check_judge.grade(human, judge, "big")
+    sent = judge.seen[0][1]
+    assert item["b"]["need"] in sent and sent.count("Farewell!") == 1 and item["b"]["answer"] in sent
+    assert (tmp_path / "results" / "run_big.csv").exists()
+
+
+def test_reading_and_grading_can_use_different_models():
+    item = talks.load_items("dev")[0]
+    judge, reader = Script(grade("pass")), Script(read())
+    talks.talk(item, talks.cases(item)[0], "A", 1, Script("ok"), FakeLLM(), judge, reader)
+    assert judge.seen[0][0] == prompts.JUDGE and reader.seen[0][0] == prompts.READ

@@ -76,7 +76,7 @@ N and M raised too many false alarms and are dropped. One example turned out to 
 - **The scripted user always notices an assumption that is shown.** Real people skim. C may look better here than in real life.
 - **A wrong guess is only a wasted message here.** If a bot can book, send or delete something, guessing is more expensive, and asking is worth more than this test shows.
 - **Two readings are played equally often.** In real life one is usually more likely, which makes guessing better than here.
-- **A small model reads and grades** by default. It decides whether a reply asks, whether it shows its assumption, and whether the result fits. `check_judge` compares all three with a person.
+- **Models read and grade.** The small one failed two checks by a person as a grader, so a larger one is tested for that: [`GRADE_CHECK.md`](GRADE_CHECK.md). They decide whether a reply asks, whether it shows its assumption, and whether the result fits. `check_judge` compares all three with a person.
 - **Everything was written with AI help,** the held-out examples too, and by the same author as the prompts.
 - **12 to 14 unclear requests per development set are few,** and 24 in the held-out set aren't many either. Small differences won't be visible.
 - **The word limit of 150** makes it harder to cover both meanings than in a normal chat.

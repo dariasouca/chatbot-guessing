@@ -90,13 +90,14 @@ If a run stops halfway, repeat the same command with `--resume`. The tests use C
 
 ## Status
 
-- [x] Eight versions, 50 unclear and 28 minor requests, 22 automatic checks
+- [x] Eight versions, 50 unclear and 28 minor requests, 24 automatic checks
 - [x] Reading rules written down before the first run
 - [x] First development run ([`RESULTS.md`](RESULTS.md)). Cost $0.21
 - [x] New versions N and M, new examples (`dev2`)
 - [x] Second development run ([`RESULTS_2.md`](RESULTS_2.md)). Cost $0.29
 - [x] First check of the grades by a person: not passed, grading made clearer ([`GRADE_CHECK.md`](GRADE_CHECK.md))
-- [ ] Second check
+- [x] Second check: not passed either
+- [ ] Third check, with a larger model as the grader
 - [ ] Held-out test
 - [ ] Final report
 

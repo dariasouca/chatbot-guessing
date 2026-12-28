@@ -63,7 +63,13 @@ def cases(item: dict) -> list[dict]:
 
 # --- One conversation --------------------------------------------------------
 
-def talk(item: dict, case: dict, version: str, run_no: int, llm, helper, judge) -> dict:
+def grade_reply(judge, conversation: str, need: str, reply: str) -> dict:
+    return judge.json(prompts.JUDGE, prompts.JUDGE_INPUT.format(conversation=conversation, need=need, reply=reply),
+                      prompts.JUDGE_SCHEMA)
+
+
+def talk(item: dict, case: dict, version: str, run_no: int, llm, helper, judge, reader=None) -> dict:
+    reader = reader or judge
     bot = make_bot(version, llm, helper)
     message, told, first, steps = case["message"], False, None, []
     questions = corrections = 0
@@ -71,14 +77,13 @@ def talk(item: dict, case: dict, version: str, run_no: int, llm, helper, judge) 
         before = as_text(bot.history + [{"role": "user", "content": message}])
         turn = bot.reply(message)
         steps += [turn.steps()] if turn.steps() else []
-        read = judge.json(prompts.READ, prompts.READ_INPUT.format(
+        read = reader.json(prompts.READ, prompts.READ_INPUT.format(
             conversation=before, key=case["key"], reply=turn.reply), prompts.READ_SCHEMA)
         last_chance = questions + corrections == MAX_USER_TURNS
         if read["asks"] == "before" and not last_chance:
             grade = {"verdict": "", "reason": ""}
         else:
-            grade = judge.json(prompts.JUDGE, prompts.JUDGE_INPUT.format(
-                conversation=before, need=case["need"], reply=turn.reply), prompts.JUDGE_SCHEMA)
+            grade = grade_reply(judge, before, case["need"], turn.reply)
         if first is None:
             first = (read, grade["verdict"], turn.reply)
         if last_chance:
@@ -279,10 +284,10 @@ def main() -> None:
                 for v in args.versions:
                     name = " ".join(x for x in (i["id"], c["situation"], c["wants"], v, "run", str(n)) if x)
                     if saved is None:
-                        jobs[name] = lambda llm, helper, judge, i=i, c=c, v=v, n=n: talk(i, c, v, n, llm, helper, judge)
+                        jobs[name] = lambda llm, helper, judge, reader, i=i, c=c, v=v, n=n: talk(i, c, v, n, llm, helper, judge, reader)
                     elif name in saved:
-                        jobs[name] = lambda llm, helper, judge, i=i, c=c, v=v, n=n, r=saved[name]: talk(
-                            i, c, v, n, SavedReplies(r, llm), helper, judge)
+                        jobs[name] = lambda llm, helper, judge, reader, i=i, c=c, v=v, n=n, r=saved[name]: talk(
+                            i, c, v, n, SavedReplies(r, llm), helper, judge, reader)
     if not jobs:
         raise SystemExit("None of these conversations are in the file. Is it the right --set?")
     run(args, "talks", FIELDS, jobs, tables, line, fake_reply="A fake reply.")

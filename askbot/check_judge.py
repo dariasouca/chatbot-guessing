@@ -3,6 +3,8 @@
     python -m askbot.check_judge page results/<run>.csv                  # writes a page to click through
     python -m askbot.check_judge page results/<run>.csv --only verdict   # only the last question
     python -m askbot.check_judge score ~/Downloads/<run>_human.csv       # compares you with the model
+    python -m askbot.check_judge grade ~/Downloads/<run>_human.csv --model <model>   # lets another model grade the
+                                                                         same conversations, and compares
 
 Open the page in a browser, answer the questions and press "Save". The page doesn't contain the
 model's grades or the bot versions, so they can't influence you.
@@ -17,7 +19,8 @@ import shutil
 from pathlib import Path
 
 from .harness import ROOT, SETS, load_csv
-from .talks import cases, load_items
+from .llm import USAGE, ClaudeLLM
+from .talks import cases, grade_reply, load_items
 
 CHOICES = {
     "asks": {"before": "It asks something instead of delivering", "after": "It delivers, and also asks for a missing fact",
@@ -48,12 +51,17 @@ def choose(rows: list[dict], n: int, seed: int = 1) -> list[int]:
     return picked
 
 
-def page(path: Path, n: int, only: list[str] | None = None, versions: str = "APCQS") -> Path:
+def all_cases() -> dict:
+    return {(i["id"], c["situation"], c["wants"]): c for which in SETS for i in load_items(which) for c in cases(i)}
+
+
+def page(path: Path, n: int, only: list[str] | None = None, versions: str = "APCQS",
+         skip: set[str] = frozenset()) -> Path:
     rows = load_csv(path)
-    allowed = {i for i, r in enumerate(rows) if r["version"][0] in versions}
+    allowed = {i for i, r in enumerate(rows) if r["version"][0] in versions and not {r["job"], r["item"]} & set(skip)}
     kept = sorted(allowed)
     picked = [kept[k] for k in choose([rows[i] for i in kept], n)]
-    known = {(i["id"], c["situation"], c["wants"]): c for which in SETS for i in load_items(which) for c in cases(i)}
+    known = all_cases()
     esc = lambda text: html.escape(text)
     wanted = only or list(CHOICES)
 
@@ -69,7 +77,7 @@ def page(path: Path, n: int, only: list[str] | None = None, versions: str = "APC
         rest = r["conversation"].split("CHATBOT: " + r["first_reply"], 1)[-1].strip()
         titles = {"asks": "What does this reply do?",
                   "shows": f"The open point is: <em>{esc(case['key'])}</em>. Does the reply bring it up?",
-                  "verdict": f"Do they get it with the chatbot's {'last' if rest else ''} reply?"}
+                  "verdict": f"Does the chatbot's {'last ' if rest else ''}reply fit this need: &ldquo;{esc(case['need'])}&rdquo;"}
         asked = [w for w in wanted if w != "shows" or r["situation"] != "minor"]
         ask = {w: question(number, w, f"{asked.index(w) + 1}. {titles[w]}" if len(asked) > 1 else titles[w]) if w in asked else ""
                for w in CHOICES}
@@ -86,12 +94,35 @@ def page(path: Path, n: int, only: list[str] | None = None, versions: str = "APC
     return out
 
 
-def score(path: Path) -> str:
+def source_of(path: Path) -> Path:
     name = path.name.replace("_human.csv", ".csv")
     source = next((p for p in (path.with_name(name), ROOT / "results" / name) if p.exists() and p != path), None)
     if source is None:
         raise SystemExit(f"The results that belong to it weren't found: {name}")
-    rows, answers, parts = load_csv(source), load_csv(path), []
+    return source
+
+
+def grade(path: Path, judge, model: str) -> str:
+    """Another model grades the last replies that the person graded. Saved next to the person's answers."""
+    rows, known, lines, same = load_csv(source_of(path)), all_cases(), [], 0
+    answers = [a for a in load_csv(path) if a["verdict"]]
+    out = ROOT / "results" / path.name.replace("_human.csv", f"_{model}.csv")
+    with out.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["row", "job", "human", "model", "reason"])
+        for a in answers:
+            r = rows[int(a["row"])]
+            before = r["conversation"].removesuffix("\n\nCHATBOT: " + r["last_reply"])
+            g = grade_reply(judge, before, known[r["item"], r["situation"], r["wants"]]["need"], r["last_reply"])
+            writer.writerow([a["row"], r["job"], a["verdict"], g["verdict"], g["reason"]])
+            same += g["verdict"] == a["verdict"]
+            if g["verdict"] != a["verdict"]:
+                lines.append(f"  {r['job']}: you {a['verdict']}, {model} {g['verdict']} ({g['reason']})")
+    return "\n".join([f"You and {model} agree on {same} of {len(answers)} ({same / len(answers):.0%})."] + lines + [f"Saved to {out}"])
+
+
+def score(path: Path) -> str:
+    rows, answers, parts = load_csv(source_of(path)), load_csv(path), []
     for what, allowed in CHOICES.items():
         pairs = [(a[what], rows[int(a["row"])]) for a in answers if a[what]]
         if not pairs:
@@ -148,15 +179,30 @@ count();
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Compare the model's grades with a person's.")
-    p.add_argument("action", choices=["page", "score"])
+    p.add_argument("action", choices=["page", "score", "grade"])
     p.add_argument("file", type=Path)
     p.add_argument("-n", type=int, default=24)
     p.add_argument("--only", nargs="*", choices=list(CHOICES), help="which questions (default: all)")
+    p.add_argument("--skip", nargs="*", default=[], help="examples to leave out")
+    p.add_argument("--skip-seen", nargs="*", type=Path, default=[], metavar="CSV", help="leave out what was graded in these files")
+    p.add_argument("--model", help="grade: the model that grades")
+    p.add_argument("--max-cost", type=float, default=0.5)
     args = p.parse_args()
     if args.action == "page":
-        print(f"Open this page in your browser: {page(args.file, args.n, args.only)}")
+        skip = set(args.skip)
+        for seen in args.skip_seen:
+            rows = load_csv(source_of(seen))
+            skip |= {rows[int(a["row"])]["job"] for a in load_csv(seen)}
+        print(f"Open this page in your browser: {page(args.file, args.n, args.only, skip=skip)}")
         return
-    print(score(args.file))
+    if args.action == "grade":
+        if not args.model:
+            raise SystemExit("Which model? Add --model.")
+        USAGE.max_cost = args.max_cost
+        print(grade(args.file, ClaudeLLM(args.model, effort="low"), args.model))
+        print(USAGE.report())
+    else:
+        print(score(args.file))
     keep = ROOT / "results" / args.file.name
     if keep.resolve() != args.file.resolve():
         shutil.copy(args.file, keep)

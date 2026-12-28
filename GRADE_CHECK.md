@@ -45,3 +45,39 @@ This is for checking the grades and to see whether the earlier findings hold. **
 - 24 other conversations, this time from the first set, and only the question that didn't pass.
 - **The final test starts if person and model agree on at least 85%,** that is 21 of 24. The bar is higher than before, because with only two answers it's easier to agree by chance.
 - If they don't, a larger model takes over the grading, and the check is repeated with it. The descriptions aren't changed a second time.
+
+---
+
+## Second check: not passed
+
+*28 December 2026, 24 conversations from the first run, yes or no only. Grading both runs again cost $0.19.*
+
+**18 of 24 (75%), needed 85%.** The six disagreements:
+
+| Conversation | Person | Model | What seems to have happened |
+|---|---|---|---|
+| `forward`, version C | yes | no | **The model is wrong.** The user needs Friday, the reply says Friday. The model relied on its own idea of what "forward" means. |
+| `forward`, version S | yes | no | Probably a slip by hand: the user needs Monday, the reply says Friday. |
+| `toast`, version P | no | yes | Probably a slip by hand: the last reply is a wedding toast, as needed. |
+| `hydrangea`, twice | yes | no | A weak example: the need is stricter than common gardening advice. |
+| `present` | yes | no | A weak example: a matter of taste. |
+
+The last column is Claude's reading, made after the check. It doesn't change the result: **not passed.**
+
+### What the new grades say about the earlier findings
+
+- **Asking helps when something decisive is missing:** still so, +44 points with both sets together (+31 to +58). Still no benefit shown anywhere else.
+- **The plain chatbot mostly guesses:** still so, 69% (52% to 85%).
+- **The check of the test itself is shaky.** That always asking beats silent guessing in *open*, after effort, now fails in both runs, just barely (+16, 0 to +30, and +21, 0 to +43). With only two grades, chance has more weight in small sets. The held-out set is about twice as large, but it may fail there too.
+
+## Third check: a larger model grades
+
+As announced, a larger model, Claude Sonnet 5.6, takes over the last question, with the same description. The small model still sorts whether a reply asks and whether it shows its guess. Those two questions passed.
+
+The person grades 24 conversations from the second run that weren't in the first check. `dentist` is left out, because it was already known to be broken. The page now repeats the need directly in the question, so that slips are less likely. Then the larger model grades the same 24.
+
+**How it will be read (written down before it):**
+
+- **At least 85% agreement (21 of 24):** the final test runs with this grading.
+- **Less:** the grades stay unconfirmed. Then there is no final test. The report says so, and relies on the two questions that passed.
+- Nothing about the grading is changed after this.
