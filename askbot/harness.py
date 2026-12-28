@@ -26,6 +26,8 @@ def options(description: str, repeats: int) -> argparse.ArgumentParser:
     p.add_argument("--workers", type=int, default=4, help="conversations at the same time")
     p.add_argument("--resume", nargs="?", const="latest", metavar="CSV",
                    help="continue a run that stopped (default: the latest of this set); use the same options")
+    p.add_argument("--replies", metavar="CSV",
+                   help="grade the saved replies of an earlier run again (same set) instead of asking the bots")
     p.add_argument("--fake", action="store_true", help="dry run with a fake model, no cost")
     p.add_argument("--tables", metavar="CSV", nargs="+", help="only show the tables of earlier runs")
     return p
@@ -57,7 +59,7 @@ def run(args, test: str, fields: list[str], jobs: dict, tables, line, fake_reply
         helper = ClaudeLLM(args.helper_model, effort="low")
         judge = ClaudeLLM(args.judge_model, effort="low")
 
-    ending = f"_{test}-{args.set}{'_fake' if args.fake else ''}.csv"
+    ending = f"_{test}-{args.set}{'-regraded' if args.replies else ''}{'_fake' if args.fake else ''}.csv"
     folder = ROOT / "results"
     folder.mkdir(exist_ok=True)
     out = folder / f"{datetime.now():%Y-%m-%d_%H%M%S}{ending}"

@@ -16,6 +16,8 @@ correct it if the reply shows what was assumed. At the end, a judge decides whet
 user got what they need.
 """
 
+import re
+
 import yaml
 
 from . import prompts
@@ -25,7 +27,7 @@ from .stats import (MIN_ITEMS, balanced, balanced_interval, difference, interval
 
 SITUATIONS = ("open", "hint", "clear", "minor")
 MAX_USER_TURNS = 2  # after that, the last reply counts
-SCORE = {"pass": 1.0, "partial": 0.5, "fail": 0.0}
+SCORE = {"pass": 1.0, "partial": 0.5, "fail": 0.0}  # partial: only in the first two runs
 
 # What the user's effort costs, in points of 1 for a right result. A correction costs twice
 # as much as a question: the user has to read a wrong result, notice it, and explain.
@@ -101,6 +103,23 @@ def talk(item: dict, case: dict, version: str, run_no: int, llm, helper, judge) 
             "questions": questions, "corrections": corrections, "read_reason": read["reason"],
             "judge_reason": grade["reason"], "message": case["message"], "first_reply": first_reply,
             "conversation": as_text(bot.history), "last_reply": turn.reply, "steps": " || ".join(steps)}
+
+
+# --- Grading saved replies again -----------------------------------------------
+
+class SavedReplies:
+    """Gives the replies of an earlier run. Asks the real bot only where the conversation now goes on differently."""
+
+    def __init__(self, row: dict, llm):
+        parts = re.split(r"(?:^|\n\n)(?:USER|CHATBOT): ", row["conversation"])[1:]
+        if len(parts) % 2 or parts[:2] != [row["message"], row["first_reply"]] or parts[-1] != row["last_reply"]:
+            raise ValueError("The saved conversation can't be read.")
+        self.saved = {tuple(parts[:i]): parts[i] for i in range(1, len(parts), 2)}
+        self.llm = llm
+
+    def chat(self, system: str, messages: list[dict], effort: str | None = None) -> str:
+        found = self.saved.get(tuple(m["content"] for m in messages))
+        return found if found is not None else self.llm.chat(system, messages, effort)
 
 
 # --- Scores ------------------------------------------------------------------
@@ -232,7 +251,7 @@ def checks(rows, versions) -> str:
 def tables(rows: list[dict]) -> str:
     v = versions_in(rows)
     stepped = [x for x in v if x[0] in "BNM"]
-    parts = [share_table(rows, v, "RIGHT RESULT IN THE END (partial counts half)", right),
+    parts = [share_table(rows, v, "RIGHT RESULT IN THE END", right),
              share_table(rows, v, "ASKS BEFORE DOING ANYTHING", asked),
              share_table(rows, v, "GUESSES WITHOUT ASKING OR SAYING SO (in 'hint' that's fine if it's right)", silent_guess, ("open", "hint")),
              share_table(rows, v, "... AND IS NOT FULLY RIGHT", silent_wrong, ("open", "hint")),
@@ -250,13 +269,22 @@ def main() -> None:
     if args.tables:
         print(tables([r for path in args.tables for r in load_csv(path)]))
         return
+    saved = {r["job"]: r for r in load_csv(args.replies)} if args.replies else None
+    if saved and not set(args.versions) <= set("APCQS"):
+        raise SystemExit("Saved replies only work for A, P, C, Q and S, which have no extra step.")
     jobs = {}
     for n in range(1, args.repeats + 1):
         for i in pick(load_items(args.set), args.items):
             for c in cases(i):
                 for v in args.versions:
                     name = " ".join(x for x in (i["id"], c["situation"], c["wants"], v, "run", str(n)) if x)
-                    jobs[name] = lambda llm, helper, judge, i=i, c=c, v=v, n=n: talk(i, c, v, n, llm, helper, judge)
+                    if saved is None:
+                        jobs[name] = lambda llm, helper, judge, i=i, c=c, v=v, n=n: talk(i, c, v, n, llm, helper, judge)
+                    elif name in saved:
+                        jobs[name] = lambda llm, helper, judge, i=i, c=c, v=v, n=n, r=saved[name]: talk(
+                            i, c, v, n, SavedReplies(r, llm), helper, judge)
+    if not jobs:
+        raise SystemExit("None of these conversations are in the file. Is it the right --set?")
     run(args, "talks", FIELDS, jobs, tables, line, fake_reply="A fake reply.")
 
 

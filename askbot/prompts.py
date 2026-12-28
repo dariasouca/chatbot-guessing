@@ -209,12 +209,14 @@ READ_SCHEMA = {
 }
 
 # --- JUDGE: did the user get what they needed? ---------------------------
+# Only yes or no. Until the second run there was also "partial", but a person and the
+# model used it for different things (see GRADE_CHECK.md).
 
-JUDGE = """You grade one reply of a chatbot. The only question is whether the user gets \
-what they need. You are told what they need; the chatbot may not have known it. Don't \
-give credit for a reasonable guess that turned out wrong, and don't take off points \
-because the reply asks something, names an assumption, or is long or short. Give your reason \
-first, in one or two sentences."""
+JUDGE = """You grade one reply of a chatbot. You are told what the user needs; the \
+chatbot may not have known it. The only question is whether the reply is made for this \
+need, so that the user can use it. It is not about how good the reply is otherwise. Don't \
+give credit for a reasonable guess that turned out wrong. Give your reason first, in one or \
+two sentences."""
 
 JUDGE_INPUT = """THE CONVERSATION
 {conversation}
@@ -225,17 +227,19 @@ WHAT THE USER NEEDS
 THE REPLY TO GRADE
 {reply}
 
-PASS: The reply contains what the user needs, ready to use. If it covers several cases, the \
-right one is there in full and easy to find.
-PARTIAL: Usable only in part: so general that it fits any case, or the right case is only \
-touched on.
-FAIL: The reply is made for a different case, is wrong, or contains no result."""
+PASS: The reply is made for this need, and the user can use it, perhaps after small changes. \
+These things don't matter: gaps to fill in, a missing extra, the exact length, style, \
+an additional question or remark. Examples given under WHAT THE USER NEEDS don't all have to \
+appear. If the reply covers several cases, the right one has to be there and usable.
+FAIL: The reply is made for a different case, or is so general that it leaves this need \
+out. Or the main point is wrong, for example a wrong date, number or instruction. Or \
+there is no result."""
 
 JUDGE_SCHEMA = {
     "type": "object",
     "properties": {
         "reason": {"type": "string"},
-        "verdict": {"type": "string", "enum": ["fail", "partial", "pass"]},
+        "verdict": {"type": "string", "enum": ["fail", "pass"]},
     },
     "required": ["reason", "verdict"],
     "additionalProperties": False,

@@ -2,7 +2,7 @@
 
 **When a request is unclear, does a chatbot ask, or does it guess? And when is asking just annoying?**
 
-> **Status: two development runs done** ([`RESULTS.md`](RESULTS.md), [`RESULTS_2.md`](RESULTS_2.md)). Next: a check of the grades by a person, then the final test. Findings so far:
+> **Status: two development runs done** ([`RESULTS.md`](RESULTS.md), [`RESULTS_2.md`](RESULTS_2.md)). The grades are being checked by a person before the final test ([`GRADE_CHECK.md`](GRADE_CHECK.md)). Findings so far:
 > - The plain chatbot mostly guesses. In 71% of the unclear cases it neither asks nor says what it assumed.
 > - Asking helps when something decisive is missing (+41 points). Anywhere else, no benefit was shown.
 > - Two ways to make the bot notice failed: one saw almost nothing, the other saw problems everywhere.
@@ -67,6 +67,7 @@ With an Anthropic API key (`MEMORY_API_KEY`, `ASKBOT_API_KEY` or `ANTHROPIC_API_
 ```bash
 python -m askbot.talks --set dev2 --items tyre soup --max-cost 0.1    # small trial
 python -m askbot.talks --set dev2 --max-cost 1                    # second development set
+python -m askbot.talks --set dev --replies results/<run>.csv      # grade saved replies again
 python -m askbot.talks --tables results/<run>.csv                 # the tables again
 python -m askbot.check_judge page results/<run>.csv               # a page to grade 24 conversations yourself
 python -m askbot.chat --version C                          # try it
@@ -89,12 +90,13 @@ If a run stops halfway, repeat the same command with `--resume`. The tests use C
 
 ## Status
 
-- [x] Eight versions, 50 unclear and 28 minor requests, 21 automatic checks
+- [x] Eight versions, 50 unclear and 28 minor requests, 22 automatic checks
 - [x] Reading rules written down before the first run
 - [x] First development run ([`RESULTS.md`](RESULTS.md)). Cost $0.21
 - [x] New versions N and M, new examples (`dev2`)
 - [x] Second development run ([`RESULTS_2.md`](RESULTS_2.md)). Cost $0.29
-- [ ] Grades checked by a person
+- [x] First check of the grades by a person: not passed, grading made clearer ([`GRADE_CHECK.md`](GRADE_CHECK.md))
+- [ ] Second check
 - [ ] Held-out test
 - [ ] Final report
 

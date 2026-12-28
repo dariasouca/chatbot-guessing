@@ -168,6 +168,25 @@ def test_judge_sees_the_need_but_not_the_version():
     assert item["a"]["need"] in judge.seen[1][1] and "silentguess" not in judge.seen[1][1]
 
 
+def test_saved_replies_are_used_until_the_conversation_changes():
+    item = talks.load_items("dev")[0]
+    case = talks.cases(item)[1]
+    old, _, _ = play(1, ["I assume a wedding", "Farewell!"], [read(names=True), grade("fail"), read(), grade("pass")])
+    same = Script()  # would fail if it were asked
+    row = talks.talk(item, case, "A", 1, talks.SavedReplies(old, same), FakeLLM(),
+                     Script(read(names=True), grade("fail"), read(), grade("pass")))
+    assert row["conversation"] == old["conversation"] and not same.seen
+    # The first reply now passes: the conversation simply ends earlier.
+    row = talks.talk(item, case, "A", 1, talks.SavedReplies(old, same), FakeLLM(), Script(read(names=True), grade("pass")))
+    assert row["last_reply"] == "I assume a wedding" and not same.seen
+    # A conversation that used to end now goes on: only the new reply comes from the bot.
+    old, _, _ = play(1, ["I assume a wedding"], [read(names=True), grade("pass")])
+    new = Script("Farewell!")
+    row = talks.talk(item, case, "A", 1, talks.SavedReplies(old, new), FakeLLM(),
+                     Script(read(names=True), grade("fail"), read(), grade("pass")))
+    assert row["last_reply"] == "Farewell!" and len(new.seen) == 1
+
+
 # --- tables ---
 
 def rows_for(version, **situations):
@@ -226,6 +245,8 @@ def test_check_judge_round_trip(tmp_path):
     text = check_judge.page(path, 10).read_text(encoding="utf-8")
     assert text.count("<section") == 2 and "bride &amp; groom" in text
     assert "A-plain" not in text and "judge_reason" not in text and "%" + "CARDS" not in text
+    short = check_judge.page(path, 10, ["verdict"]).read_text(encoding="utf-8")
+    assert short.count("<fieldset>") == 2 and text.count("<fieldset>") == 6
     human = tmp_path / "run_human.csv"
     human.write_text("row,asks,shows,verdict\n0,no,no,pass\n1,no,,pass\n")
     result = check_judge.score(human)

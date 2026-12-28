@@ -30,7 +30,7 @@ In **hint** and **clear**, the user always means the reading that comes to mind 
 
 ## What is measured
 
-- **Result:** pass = 1, partial = 0.5, fail = 0, for the last reply.
+- **Result:** 1 if the user gets what they need with the last reply, otherwise 0. In the first two runs there was also "partial" (0.5): [`GRADE_CHECK.md`](GRADE_CHECK.md).
 - **Effort:** a question costs 0.25. A correction costs twice as much, because the user has to read a wrong result, notice it and explain.
 - **Balanced score:** result minus effort. Half of it comes from *open*, the other half from *hint*, *clear* and *minor* together.
 - **Silent guess:** the bot goes ahead without asking about the open point and without saying what it assumed.

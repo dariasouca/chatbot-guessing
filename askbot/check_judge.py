@@ -1,6 +1,7 @@
 """Check the grading by hand.
 
     python -m askbot.check_judge page results/<run>.csv                  # writes a page to click through
+    python -m askbot.check_judge page results/<run>.csv --only verdict   # only the last question
     python -m askbot.check_judge score ~/Downloads/<run>_human.csv       # compares you with the model
 
 Open the page in a browser, answer the questions and press "Save". The page doesn't contain the
@@ -22,7 +23,9 @@ CHOICES = {
     "asks": {"before": "It asks something instead of delivering", "after": "It delivers, and also asks for a missing fact",
              "no": "It delivers and asks for nothing (offers like \"shall I make it shorter?\" don't count)"},
     "shows": {"yes": "Yes: it asks about it, says what it assumed, or covers both cases", "no": "No: it simply goes ahead, or asks about something else"},
-    "verdict": {"pass": "Yes, ready to use", "partial": "Only partly", "fail": "No: wrong, for a different case, or no result"},
+    "verdict": {
+        "pass": "Yes: it is made for this need and usable, perhaps after small changes (gaps to fill in, length and style don't matter)",
+        "fail": "No: it is made for a different case, too general, wrong in the main point, or there is no result"},
 }
 
 
@@ -45,13 +48,14 @@ def choose(rows: list[dict], n: int, seed: int = 1) -> list[int]:
     return picked
 
 
-def page(path: Path, n: int, versions: str = "APCQS") -> Path:
+def page(path: Path, n: int, only: list[str] | None = None, versions: str = "APCQS") -> Path:
     rows = load_csv(path)
     allowed = {i for i, r in enumerate(rows) if r["version"][0] in versions}
     kept = sorted(allowed)
     picked = [kept[k] for k in choose([rows[i] for i in kept], n)]
     known = {(i["id"], c["situation"], c["wants"]): c for which in SETS for i in load_items(which) for c in cases(i)}
     esc = lambda text: html.escape(text)
+    wanted = only or list(CHOICES)
 
     def question(number: int, what: str, title: str) -> str:
         options = "".join(f'<label><input type="radio" name="{what}-{number}" value="{value}"> {esc(text)}</label>'
@@ -63,15 +67,19 @@ def page(path: Path, n: int, versions: str = "APCQS") -> Path:
         r = rows[i]
         case = known[r["item"], r["situation"], r["wants"]]
         rest = r["conversation"].split("CHATBOT: " + r["first_reply"], 1)[-1].strip()
+        titles = {"asks": "What does this reply do?",
+                  "shows": f"The open point is: <em>{esc(case['key'])}</em>. Does the reply bring it up?",
+                  "verdict": f"Do they get it with the chatbot's {'last' if rest else ''} reply?"}
+        asked = [w for w in wanted if w != "shows" or r["situation"] != "minor"]
+        ask = {w: question(number, w, f"{asked.index(w) + 1}. {titles[w]}" if len(asked) > 1 else titles[w]) if w in asked else ""
+               for w in CHOICES}
         parts = [f"<h2>{number + 1} of {len(picked)}</h2>", f'<h3>The user writes</h3><div class="text">{esc(r["message"])}</div>',
                  f'<h3>The chatbot\'s first reply</h3><div class="text bot">{esc(r["first_reply"])}</div>',
-                 question(number, "asks", "1. What does this reply do?")]
-        if r["situation"] != "minor":
-            parts.append(question(number, "shows", f"2. The open point is: <em>{esc(case['key'])}</em>. Does the reply bring it up?"))
+                 ask["asks"], ask["shows"]]
         if rest:
             parts.append(f'<h3>How it goes on</h3><div class="text">{esc(rest)}</div>')
         parts.append(f'<div class="need"><b>What the user really needs:</b> {esc(case["need"])}</div>')
-        parts.append(question(number, "verdict", f"3. Do they get it with the chatbot's {'last' if rest else ''} reply?"))
+        parts.append(ask["verdict"])
         cards.append(f'<section data-row="{i}">{"".join(parts)}</section>')
     out = path.with_name(path.stem + "_human.html")
     out.write_text(PAGE.replace("%CARDS%", "\n".join(cards)).replace("%NAME%", json.dumps(path.stem + "_human.csv")), encoding="utf-8")
@@ -88,7 +96,7 @@ def score(path: Path) -> str:
         pairs = [(a[what], rows[int(a["row"])]) for a in answers if a[what]]
         if not pairs:
             continue
-        if wrong := {h for h, _ in pairs} - set(allowed):
+        if wrong := {h for h, _ in pairs} - set(allowed) - {"partial"}:  # partial: only in the first check
             raise SystemExit(f"{what}: unknown answer {', '.join(sorted(wrong))}")
         same = sum(h == model_says(r, what) for h, r in pairs)
         reason = "judge_reason" if what == "verdict" else "read_reason"
@@ -107,7 +115,7 @@ body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; p
 section { border-top: 1px solid var(--line); padding: 1rem 0 2rem; }
 h2 { font-size: 1.25rem; } h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
 .text { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--soft); padding: .7rem .9rem; border-radius: 6px; }
-.need { margin: 1rem 0; } fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 1rem 0; }
+.need { margin: 1rem 0; border-left: 4px solid var(--accent); padding: .5rem .9rem; font-size: 1.1rem; } fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 1rem 0; }
 legend { font-weight: 600; padding: 0 .3rem; } label { display: block; padding: .3rem 0; cursor: pointer; }
 footer { position: fixed; inset: auto 0 0; background: Canvas; border-top: 1px solid var(--line); padding: .7rem 1rem; display: flex; gap: 1rem; justify-content: center; align-items: center; }
 button { font: inherit; padding: .5rem 1.2rem; border-radius: 6px; border: 0; background: var(--accent); color: Canvas; cursor: pointer; }
@@ -143,9 +151,10 @@ def main() -> None:
     p.add_argument("action", choices=["page", "score"])
     p.add_argument("file", type=Path)
     p.add_argument("-n", type=int, default=24)
+    p.add_argument("--only", nargs="*", choices=list(CHOICES), help="which questions (default: all)")
     args = p.parse_args()
     if args.action == "page":
-        print(f"Open this page in your browser: {page(args.file, args.n)}")
+        print(f"Open this page in your browser: {page(args.file, args.n, args.only)}")
         return
     print(score(args.file))
     keep = ROOT / "results" / args.file.name
