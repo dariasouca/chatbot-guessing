@@ -81,3 +81,25 @@ The person grades 24 conversations from the second run that weren't in the first
 - **At least 85% agreement (21 of 24):** the final test runs with this grading.
 - **Less:** the grades stay unconfirmed. Then there is no final test. The report says so, and relies on the two questions that passed.
 - Nothing about the grading is changed after this.
+
+### Result: passed
+
+*28 December 2026, 24 conversations.*
+
+| Grader | Agrees with the person | Needed |
+|---|---|---|
+| **Claude Sonnet 5.6** | **22 of 24 (92%)** | 85% |
+| Claude Haiku 5.5, for comparison | 20 of 24 (83%) | |
+
+The two disagreements:
+
+- `leaves`: the user needs an explanation for a six-year-old, and the reply uses words like chlorophyll and molecules. Person: yes. Model: no.
+- `recorder`: the reply explains the flute first and the voice recorder at the end. The user needs the voice recorder. Person: no. Model: yes.
+
+**The final test runs with Claude Sonnet 5.6 as the grader.** Limits of this check: 24 conversations, one person, who is also the author of the project. By the same measure, the grades of the two development runs, made by the small model, stay unconfirmed.
+
+## Setup of the final test (written down before it)
+
+- Bots, and the sorting of replies: Claude Haiku 5.5, as before. Last grade: Claude Sonnet 5.6.
+- Set: `heldout`, versions A, P, C, Q and S. It was planned with two runs. One run is allowed to save money, but the number is chosen **before** the start. No run is added after seeing the results.
+- The rules for reading it stay as they are in [`RESULTS_2.md`](RESULTS_2.md#how-the-final-test-will-be-read-written-down-before-it).
